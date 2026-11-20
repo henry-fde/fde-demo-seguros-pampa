@@ -1,0 +1,85 @@
+# Documentos y datos que el legajo de auto pide por tipo de siniestro.
+# La revisión lee este archivo en cada corrida.
+tipos:
+  choque_con_tercero:
+    nombre: Choque con tercero
+    documentos:
+      - codigo: registro_conductor
+        nombre: Registro del conductor
+      - codigo: cedula_vehiculo
+        nombre: Cédula del vehículo
+      - codigo: fotos_danos
+        nombre: Fotos de los daños
+      - codigo: datos_tercero
+        nombre: Datos del tercero
+    datos:
+      - codigo: relato
+        nombre: Relato del hecho
+      - codigo: nombre_tercero
+        nombre: Nombre del tercero
+      - codigo: patente_tercero
+        nombre: Patente del tercero
+  choque_sin_tercero:
+    nombre: Choque sin tercero
+    documentos:
+      - codigo: registro_conductor
+        nombre: Registro del conductor
+      - codigo: cedula_vehiculo
+        nombre: Cédula del vehículo
+      - codigo: fotos_danos
+        nombre: Fotos de los daños
+    datos:
+      - codigo: relato
+        nombre: Relato del hecho
+  robo_total:
+    nombre: Robo total
+    documentos:
+      - codigo: registro_conductor
+        nombre: Registro del conductor
+      - codigo: cedula_vehiculo
+        nombre: Cédula del vehículo
+      - codigo: denuncia_policial
+        nombre: Denuncia policial
+    datos:
+      - codigo: relato
+        nombre: Relato del hecho
+  robo_parcial:
+    nombre: Robo parcial
+    documentos:
+      - codigo: registro_conductor
+        nombre: Registro del conductor
+      - codigo: cedula_vehiculo
+        nombre: Cédula del vehículo
+      - codigo: fotos_danos
+        nombre: Fotos de los daños
+      - codigo: denuncia_policial
+        nombre: Denuncia policial
+    datos:
+      - codigo: relato
+        nombre: Relato del hecho
+  granizo:
+    nombre: Granizo
+    documentos:
+      - codigo: registro_conductor
+        nombre: Registro del conductor
+      - codigo: cedula_vehiculo
+        nombre: Cédula del vehículo
+      - codigo: fotos_danos
+        nombre: Fotos de los daños
+    datos:
+      - codigo: relato
+        nombre: Relato del hecho
+  rotura_cristales:
+    nombre: Rotura de cristales
+    documentos:
+      - codigo: registro_conductor
+        nombre: Registro del conductor
+      - codigo: cedula_vehiculo
+        nombre: Cédula del vehículo
+      - codigo: fotos_danos
+        nombre: Fotos de los daños
+      - codigo: presupuesto
+        nombre: Presupuesto de cristales
+    datos:
+      - codigo: relato
+        nombre: Relato del hecho

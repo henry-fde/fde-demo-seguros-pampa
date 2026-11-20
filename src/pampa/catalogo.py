@@ -1,0 +1,29 @@
+"""Carga los YAML de catálogo. Valida el esquema antes de usarlos."""
+
+from pathlib import Path
+
+import yaml
+from pydantic import ValidationError
+
+from pampa.modelos import CamposCrm, Catalogo
+
+
+def cargar_catalogo(ruta: Path) -> Catalogo:
+    crudo = yaml.safe_load(ruta.read_text(encoding="utf-8"))
+    try:
+        return Catalogo.model_validate(crudo)
+    except ValidationError as exc:
+        raise ValueError(f"Catálogo inválido ({_campos(exc)}).") from None
+
+
+def cargar_campos_crm(ruta: Path) -> CamposCrm:
+    crudo = yaml.safe_load(ruta.read_text(encoding="utf-8"))
+    try:
+        return CamposCrm.model_validate(crudo)
+    except ValidationError as exc:
+        raise ValueError(f"Campos de CRM inválidos ({_campos(exc)}).") from None
+
+
+def _campos(exc: ValidationError) -> str:
+    nombres = [str(error["loc"][0]) for error in exc.errors() if error["loc"]]
+    return ", ".join(nombres) if nombres else "esquema"

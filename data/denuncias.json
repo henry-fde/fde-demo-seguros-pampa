@@ -1,0 +1,1157 @@
+[
+  {
+    "id": "DEN-VEN8C",
+    "poliza_id": "POL-V3NCQ",
+    "fecha_siniestro": "10/03/2026",
+    "fecha_denuncia": "2026-03-12",
+    "tipo": "robo_total",
+    "relato": "El vehículo quedó con el lateral marcado durante una maniobra corta.",
+    "tercero": null,
+    "documentos": [
+      {
+        "nombre": "registro_conductor-demo.pdf",
+        "tipo": "registro_conductor",
+        "fecha": "2026-03-12"
+      },
+      {
+        "nombre": "cedula_vehiculo-demo.pdf",
+        "tipo": "cedula_vehiculo",
+        "fecha": "2026-03-12"
+      },
+      {
+        "nombre": "denuncia_policial-demo.pdf",
+        "tipo": "denuncia_policial",
+        "fecha": "2026-03-12"
+      }
+    ]
+  },
+  {
+    "id": "DEN-FEC2K",
+    "poliza_id": "POL-62UPJ",
+    "fecha_siniestro": "20-08-2026",
+    "fecha_denuncia": "01/08/2026",
+    "tipo": "choque_sin_tercero",
+    "relato": "Apareció sin el vidrio de una puerta, en un predio de la muestra.",
+    "tercero": null,
+    "documentos": [
+      {
+        "nombre": "registro_conductor-demo.pdf",
+        "tipo": "registro_conductor",
+        "fecha": "01/08/2026"
+      },
+      {
+        "nombre": "cedula_vehiculo-demo.pdf",
+        "tipo": "cedula_vehiculo",
+        "fecha": "01/08/2026"
+      },
+      {
+        "nombre": "fotos_danos-demo.pdf",
+        "tipo": "fotos_danos",
+        "fecha": "01/08/2026"
+      }
+    ]
+  },
+  {
+    "id": "DEN-PAT7M",
+    "poliza_id": "POL-4G5JJ",
+    "fecha_siniestro": "2026-06-04",
+    "fecha_denuncia": "2026/06/05",
+    "tipo": "choque_con_tercero",
+    "relato": "Un golpe en la parte trasera dejó la óptica rota.",
+    "tercero": {
+      "nombre": "Tercero ficticio 02",
+      "patente": "qq002zz"
+    },
+    "documentos": [
+      {
+        "nombre": "registro_conductor-demo.pdf",
+        "tipo": "registro_conductor",
+        "fecha": "2026-06-05"
+      },
+      {
+        "nombre": "cedula_vehiculo-demo.pdf",
+        "tipo": "cedula_vehiculo",
+        "fecha": "2026-06-05"
+      },
+      {
+        "nombre": "fotos_danos-demo.pdf",
+        "tipo": "fotos_danos",
+        "fecha": "2026-06-05"
+      },
+      {
+        "nombre": "datos_tercero-demo.pdf",
+        "tipo": "datos_tercero",
+        "fecha": "2026-06-05"
+      }
+    ]
+  },
+  {
+    "id": "DEN-DOC0Q",
+    "poliza_id": "POL-VP7ZX",
+    "fecha_siniestro": "02/05/2026",
+    "fecha_denuncia": "03/05/2026",
+    "tipo": "granizo",
+    "relato": "El capó se abolló después de una caída de hielo.",
+    "tercero": null,
+    "documentos": [
+      {
+        "nombre": "registro_conductor-demo.pdf",
+        "tipo": "registro_conductor",
+        "fecha": "2026-05-03"
+      },
+      {
+        "nombre": "cedula_vehiculo-demo.pdf",
+        "tipo": "cedula_vehiculo",
+        "fecha": "2026-05-03"
+      },
+      {
+        "nombre": "",
+        "tipo": "fotos_danos",
+        "fecha": ""
+      }
+    ]
+  },
+  {
+    "id": "DEN-FEC0X",
+    "poliza_id": "POL-LVFVD",
+    "fecha_siniestro": "32/13/2026",
+    "fecha_denuncia": "2026-05-02",
+    "tipo": "choque_sin_tercero",
+    "relato": "El parabrisas se partió con un piedrazo, sin otro vehículo en la escena.",
+    "tercero": null,
+    "documentos": [
+      {
+        "nombre": "registro_conductor-demo.pdf",
+        "tipo": "registro_conductor",
+        "fecha": "2026-05-02"
+      },
+      {
+        "nombre": "cedula_vehiculo-demo.pdf",
+        "tipo": "cedula_vehiculo",
+        "fecha": "2026-05-02"
+      },
+      {
+        "nombre": "fotos_danos-demo.pdf",
+        "tipo": "fotos_danos",
+        "fecha": "2026-05-02"
+      }
+    ]
+  },
+  {
+    "id": "DEN-MTV9J",
+    "poliza_id": "POL-62UPJ",
+    "fecha_siniestro": "01/03/2026",
+    "fecha_denuncia": "2026-03-01",
+    "tipo": "choque_con_tercero",
+    "relato": "El vehículo quedó con el lateral marcado durante una maniobra corta.",
+    "tercero": {
+      "nombre": "Tercero ficticio 40",
+      "patente": "RR 040 ZZ"
+    },
+    "documentos": [
+      {
+        "nombre": "registro_conductor-demo.pdf",
+        "tipo": "registro_conductor",
+        "fecha": "2026-03-01"
+      },
+      {
+        "nombre": "cedula_vehiculo-demo.pdf",
+        "tipo": "cedula_vehiculo",
+        "fecha": "2026-03-01"
+      },
+      {
+        "nombre": "fotos_danos-demo.pdf",
+        "tipo": "fotos_danos",
+        "fecha": "2026-03-01"
+      },
+      {
+        "nombre": "datos_tercero-demo.pdf",
+        "tipo": "datos_tercero",
+        "fecha": "2026-03-01"
+      }
+    ]
+  },
+  {
+    "id": "DEN-4QW2T",
+    "poliza_id": "POL-4G5JJ",
+    "fecha_siniestro": "12-03-2026",
+    "fecha_denuncia": "13/03/2026",
+    "tipo": "choque_sin_tercero",
+    "relato": "Apareció sin el vidrio de una puerta, en un predio de la muestra.",
+    "tercero": null,
+    "documentos": [
+      {
+        "nombre": "registro_conductor-demo.pdf",
+        "tipo": "registro_conductor",
+        "fecha": "13/03/2026"
+      },
+      {
+        "nombre": "cedula_vehiculo-demo.pdf",
+        "tipo": "cedula_vehiculo",
+        "fecha": "13/03/2026"
+      },
+      {
+        "nombre": "fotos_danos-demo.pdf",
+        "tipo": "fotos_danos",
+        "fecha": "13/03/2026"
+      }
+    ]
+  },
+  {
+    "id": "DEN-KKMEK",
+    "poliza_id": "POL-VP7ZX",
+    "fecha_siniestro": "2026/03/23",
+    "fecha_denuncia": "25-03-2026",
+    "tipo": "robo_total",
+    "relato": "El capó se abolló después de una caída de hielo.",
+    "tercero": null,
+    "documentos": [
+      {
+        "nombre": "registro_conductor-demo.pdf",
+        "tipo": "registro_conductor",
+        "fecha": "25-03-2026"
+      },
+      {
+        "nombre": "cedula_vehiculo-demo.pdf",
+        "tipo": "cedula_vehiculo",
+        "fecha": "25-03-2026"
+      },
+      {
+        "nombre": "denuncia_policial-demo.pdf",
+        "tipo": "denuncia_policial",
+        "fecha": "25-03-2026"
+      }
+    ]
+  },
+  {
+    "id": "DEN-PH9F8",
+    "poliza_id": "POL-LVFVD",
+    "fecha_siniestro": "2026-04-03",
+    "fecha_denuncia": "2026/04/06",
+    "tipo": "robo_parcial",
+    "relato": "Un golpe en la parte trasera dejó la óptica rota.",
+    "tercero": null,
+    "documentos": [
+      {
+        "nombre": "registro_conductor-demo.pdf",
+        "tipo": "registro_conductor",
+        "fecha": "2026/04/06"
+      },
+      {
+        "nombre": "cedula_vehiculo-demo.pdf",
+        "tipo": "cedula_vehiculo",
+        "fecha": "2026/04/06"
+      },
+      {
+        "nombre": "fotos_danos-demo.pdf",
+        "tipo": "fotos_danos",
+        "fecha": "2026/04/06"
+      },
+      {
+        "nombre": "denuncia_policial-demo.pdf",
+        "tipo": "denuncia_policial",
+        "fecha": "2026/04/06"
+      }
+    ]
+  },
+  {
+    "id": "DEN-DL7X5",
+    "poliza_id": "POL-HY3ZW",
+    "fecha_siniestro": "14/04/2026",
+    "fecha_denuncia": "2026-04-18",
+    "tipo": "granizo",
+    "relato": "Faltan la rueda de auxilio y el estéreo del vehículo de muestra.",
+    "tercero": null,
+    "documentos": [
+      {
+        "nombre": "registro_conductor-demo.pdf",
+        "tipo": "registro_conductor",
+        "fecha": "2026-04-18"
+      },
+      {
+        "nombre": "cedula_vehiculo-demo.pdf",
+        "tipo": "cedula_vehiculo",
+        "fecha": "2026-04-18"
+      },
+      {
+        "nombre": "fotos_danos-demo.pdf",
+        "tipo": "fotos_danos",
+        "fecha": "2026-04-18"
+      }
+    ]
+  },
+  {
+    "id": "DEN-6F8XE",
+    "poliza_id": "POL-2ZZAR",
+    "fecha_siniestro": "25-04-2026",
+    "fecha_denuncia": "25/04/2026",
+    "tipo": "rotura_cristales",
+    "relato": "El parabrisas se partió con un piedrazo, sin otro vehículo en la escena.",
+    "tercero": null,
+    "documentos": [
+      {
+        "nombre": "registro_conductor-demo.pdf",
+        "tipo": "registro_conductor",
+        "fecha": "25/04/2026"
+      },
+      {
+        "nombre": "cedula_vehiculo-demo.pdf",
+        "tipo": "cedula_vehiculo",
+        "fecha": "25/04/2026"
+      },
+      {
+        "nombre": "fotos_danos-demo.pdf",
+        "tipo": "fotos_danos",
+        "fecha": "25/04/2026"
+      },
+      {
+        "nombre": "presupuesto-demo.pdf",
+        "tipo": "presupuesto",
+        "fecha": "25/04/2026"
+      }
+    ]
+  },
+  {
+    "id": "DEN-VCND3",
+    "poliza_id": "POL-YQ59D",
+    "fecha_siniestro": "2026/05/06",
+    "fecha_denuncia": "07-05-2026",
+    "tipo": "choque_con_tercero",
+    "relato": "El vehículo quedó con el lateral marcado durante una maniobra corta.",
+    "tercero": {
+      "nombre": "Tercero ficticio 46",
+      "patente": "RR 046 ZZ"
+    },
+    "documentos": [
+      {
+        "nombre": "registro_conductor-demo.pdf",
+        "tipo": "registro_conductor",
+        "fecha": "07-05-2026"
+      },
+      {
+        "nombre": "cedula_vehiculo-demo.pdf",
+        "tipo": "cedula_vehiculo",
+        "fecha": "07-05-2026"
+      },
+      {
+        "nombre": "fotos_danos-demo.pdf",
+        "tipo": "fotos_danos",
+        "fecha": "07-05-2026"
+      },
+      {
+        "nombre": "datos_tercero-demo.pdf",
+        "tipo": "datos_tercero",
+        "fecha": "07-05-2026"
+      }
+    ]
+  },
+  {
+    "id": "DEN-9WWB4",
+    "poliza_id": "POL-4ZCW8",
+    "fecha_siniestro": "2026-05-17",
+    "fecha_denuncia": "2026/05/19",
+    "tipo": "choque_sin_tercero",
+    "relato": "Apareció sin el vidrio de una puerta, en un predio de la muestra.",
+    "tercero": null,
+    "documentos": [
+      {
+        "nombre": "registro_conductor-demo.pdf",
+        "tipo": "registro_conductor",
+        "fecha": "2026/05/19"
+      },
+      {
+        "nombre": "cedula_vehiculo-demo.pdf",
+        "tipo": "cedula_vehiculo",
+        "fecha": "2026/05/19"
+      },
+      {
+        "nombre": "fotos_danos-demo.pdf",
+        "tipo": "fotos_danos",
+        "fecha": "2026/05/19"
+      }
+    ]
+  },
+  {
+    "id": "DEN-66SPK",
+    "poliza_id": "POL-782T3",
+    "fecha_siniestro": "28/05/2026",
+    "fecha_denuncia": "2026-05-31",
+    "tipo": "robo_total",
+    "relato": "El capó se abolló después de una caída de hielo.",
+    "tercero": null,
+    "documentos": [
+      {
+        "nombre": "registro_conductor-demo.pdf",
+        "tipo": "registro_conductor",
+        "fecha": "2026-05-31"
+      },
+      {
+        "nombre": "cedula_vehiculo-demo.pdf",
+        "tipo": "cedula_vehiculo",
+        "fecha": "2026-05-31"
+      },
+      {
+        "nombre": "denuncia_policial-demo.pdf",
+        "tipo": "denuncia_policial",
+        "fecha": "2026-05-31"
+      }
+    ]
+  },
+  {
+    "id": "DEN-GZQBG",
+    "poliza_id": "POL-ZA7CV",
+    "fecha_siniestro": "08-06-2026",
+    "fecha_denuncia": "12/06/2026",
+    "tipo": "robo_parcial",
+    "relato": "Un golpe en la parte trasera dejó la óptica rota.",
+    "tercero": null,
+    "documentos": [
+      {
+        "nombre": "registro_conductor-demo.pdf",
+        "tipo": "registro_conductor",
+        "fecha": "12/06/2026"
+      },
+      {
+        "nombre": "cedula_vehiculo-demo.pdf",
+        "tipo": "cedula_vehiculo",
+        "fecha": "12/06/2026"
+      },
+      {
+        "nombre": "fotos_danos-demo.pdf",
+        "tipo": "fotos_danos",
+        "fecha": "12/06/2026"
+      },
+      {
+        "nombre": "denuncia_policial-demo.pdf",
+        "tipo": "denuncia_policial",
+        "fecha": "12/06/2026"
+      }
+    ]
+  },
+  {
+    "id": "DEN-6X92B",
+    "poliza_id": "POL-GPLEK",
+    "fecha_siniestro": "2026/06/19",
+    "fecha_denuncia": "19-06-2026",
+    "tipo": "granizo",
+    "relato": "Faltan la rueda de auxilio y el estéreo del vehículo de muestra.",
+    "tercero": null,
+    "documentos": [
+      {
+        "nombre": "registro_conductor-demo.pdf",
+        "tipo": "registro_conductor",
+        "fecha": "19-06-2026"
+      },
+      {
+        "nombre": "cedula_vehiculo-demo.pdf",
+        "tipo": "cedula_vehiculo",
+        "fecha": "19-06-2026"
+      },
+      {
+        "nombre": "fotos_danos-demo.pdf",
+        "tipo": "fotos_danos",
+        "fecha": "19-06-2026"
+      }
+    ]
+  },
+  {
+    "id": "DEN-CVLTN",
+    "poliza_id": "POL-62UPJ",
+    "fecha_siniestro": "01/03/2026",
+    "fecha_denuncia": "2026-03-01",
+    "tipo": "choque_con_tercero",
+    "relato": "El vehículo quedó con el lateral marcado durante una maniobra corta.",
+    "tercero": {
+      "nombre": "Tercero ficticio 40",
+      "patente": "RR 040 ZZ"
+    },
+    "documentos": [
+      {
+        "nombre": "registro_conductor-demo.pdf",
+        "tipo": "registro_conductor",
+        "fecha": "2026-03-01"
+      },
+      {
+        "nombre": "cedula_vehiculo-demo.pdf",
+        "tipo": "cedula_vehiculo",
+        "fecha": "2026-03-01"
+      },
+      {
+        "nombre": "fotos_danos-demo.pdf",
+        "tipo": "fotos_danos",
+        "fecha": "2026-03-01"
+      }
+    ]
+  },
+  {
+    "id": "DEN-JUJLC",
+    "poliza_id": "POL-4G5JJ",
+    "fecha_siniestro": "12-03-2026",
+    "fecha_denuncia": "13/03/2026",
+    "tipo": "choque_sin_tercero",
+    "relato": "",
+    "tercero": null,
+    "documentos": [
+      {
+        "nombre": "registro_conductor-demo.pdf",
+        "tipo": "registro_conductor",
+        "fecha": "13/03/2026"
+      },
+      {
+        "nombre": "cedula_vehiculo-demo.pdf",
+        "tipo": "cedula_vehiculo",
+        "fecha": "13/03/2026"
+      },
+      {
+        "nombre": "fotos_danos-demo.pdf",
+        "tipo": "fotos_danos",
+        "fecha": "13/03/2026"
+      }
+    ]
+  },
+  {
+    "id": "DEN-389M9",
+    "poliza_id": "POL-VP7ZX",
+    "fecha_siniestro": "2026/03/23",
+    "fecha_denuncia": "25-03-2026",
+    "tipo": "choque_con_tercero",
+    "relato": "El capó se abolló después de una caída de hielo.",
+    "tercero": {
+      "nombre": "Tercero ficticio 42",
+      "patente": ""
+    },
+    "documentos": [
+      {
+        "nombre": "registro_conductor-demo.pdf",
+        "tipo": "registro_conductor",
+        "fecha": "25-03-2026"
+      },
+      {
+        "nombre": "cedula_vehiculo-demo.pdf",
+        "tipo": "cedula_vehiculo",
+        "fecha": "25-03-2026"
+      },
+      {
+        "nombre": "fotos_danos-demo.pdf",
+        "tipo": "fotos_danos",
+        "fecha": "25-03-2026"
+      },
+      {
+        "nombre": "datos_tercero-demo.pdf",
+        "tipo": "datos_tercero",
+        "fecha": "25-03-2026"
+      }
+    ]
+  },
+  {
+    "id": "DEN-FTCSG",
+    "poliza_id": "POL-LVFVD",
+    "fecha_siniestro": "2026-04-03",
+    "fecha_denuncia": "2026/04/06",
+    "tipo": "robo_parcial",
+    "relato": "Un golpe en la parte trasera dejó la óptica rota.",
+    "tercero": null,
+    "documentos": [
+      {
+        "nombre": "registro_conductor-demo.pdf",
+        "tipo": "registro_conductor",
+        "fecha": "2026/04/06"
+      },
+      {
+        "nombre": "cedula_vehiculo-demo.pdf",
+        "tipo": "cedula_vehiculo",
+        "fecha": "2026/04/06"
+      },
+      {
+        "nombre": "fotos_danos-demo.pdf",
+        "tipo": "fotos_danos",
+        "fecha": "2026/04/06"
+      }
+    ]
+  },
+  {
+    "id": "DEN-749DX",
+    "poliza_id": "POL-HY3ZW",
+    "fecha_siniestro": "14/04/2026",
+    "fecha_denuncia": "2026-04-18",
+    "tipo": "granizo",
+    "relato": "",
+    "tercero": null,
+    "documentos": [
+      {
+        "nombre": "registro_conductor-demo.pdf",
+        "tipo": "registro_conductor",
+        "fecha": "2026-04-18"
+      },
+      {
+        "nombre": "cedula_vehiculo-demo.pdf",
+        "tipo": "cedula_vehiculo",
+        "fecha": "2026-04-18"
+      },
+      {
+        "nombre": "fotos_danos-demo.pdf",
+        "tipo": "fotos_danos",
+        "fecha": "2026-04-18"
+      }
+    ]
+  },
+  {
+    "id": "DEN-T87ZX",
+    "poliza_id": "POL-2ZZAR",
+    "fecha_siniestro": "25-04-2026",
+    "fecha_denuncia": "25/04/2026",
+    "tipo": "choque_con_tercero",
+    "relato": "El parabrisas se partió con un piedrazo, sin otro vehículo en la escena.",
+    "tercero": {
+      "nombre": "Tercero ficticio 45",
+      "patente": ""
+    },
+    "documentos": [
+      {
+        "nombre": "registro_conductor-demo.pdf",
+        "tipo": "registro_conductor",
+        "fecha": "25/04/2026"
+      },
+      {
+        "nombre": "cedula_vehiculo-demo.pdf",
+        "tipo": "cedula_vehiculo",
+        "fecha": "25/04/2026"
+      },
+      {
+        "nombre": "fotos_danos-demo.pdf",
+        "tipo": "fotos_danos",
+        "fecha": "25/04/2026"
+      },
+      {
+        "nombre": "datos_tercero-demo.pdf",
+        "tipo": "datos_tercero",
+        "fecha": "25/04/2026"
+      }
+    ]
+  },
+  {
+    "id": "DEN-CTZ6Y",
+    "poliza_id": "POL-YQ59D",
+    "fecha_siniestro": "2026/05/06",
+    "fecha_denuncia": "07-05-2026",
+    "tipo": "choque_con_tercero",
+    "relato": "El vehículo quedó con el lateral marcado durante una maniobra corta.",
+    "tercero": {
+      "nombre": "Tercero ficticio 46",
+      "patente": "RR 046 ZZ"
+    },
+    "documentos": [
+      {
+        "nombre": "registro_conductor-demo.pdf",
+        "tipo": "registro_conductor",
+        "fecha": "07-05-2026"
+      },
+      {
+        "nombre": "cedula_vehiculo-demo.pdf",
+        "tipo": "cedula_vehiculo",
+        "fecha": "07-05-2026"
+      },
+      {
+        "nombre": "fotos_danos-demo.pdf",
+        "tipo": "fotos_danos",
+        "fecha": "07-05-2026"
+      }
+    ]
+  },
+  {
+    "id": "DEN-T4XX2",
+    "poliza_id": "POL-4ZCW8",
+    "fecha_siniestro": "2026-05-17",
+    "fecha_denuncia": "2026/05/19",
+    "tipo": "choque_sin_tercero",
+    "relato": "",
+    "tercero": null,
+    "documentos": [
+      {
+        "nombre": "registro_conductor-demo.pdf",
+        "tipo": "registro_conductor",
+        "fecha": "2026/05/19"
+      },
+      {
+        "nombre": "cedula_vehiculo-demo.pdf",
+        "tipo": "cedula_vehiculo",
+        "fecha": "2026/05/19"
+      },
+      {
+        "nombre": "fotos_danos-demo.pdf",
+        "tipo": "fotos_danos",
+        "fecha": "2026/05/19"
+      }
+    ]
+  },
+  {
+    "id": "DEN-PWERT",
+    "poliza_id": "POL-782T3",
+    "fecha_siniestro": "28/05/2026",
+    "fecha_denuncia": "2026-05-31",
+    "tipo": "choque_con_tercero",
+    "relato": "El capó se abolló después de una caída de hielo.",
+    "tercero": {
+      "nombre": "Tercero ficticio 48",
+      "patente": ""
+    },
+    "documentos": [
+      {
+        "nombre": "registro_conductor-demo.pdf",
+        "tipo": "registro_conductor",
+        "fecha": "2026-05-31"
+      },
+      {
+        "nombre": "cedula_vehiculo-demo.pdf",
+        "tipo": "cedula_vehiculo",
+        "fecha": "2026-05-31"
+      },
+      {
+        "nombre": "fotos_danos-demo.pdf",
+        "tipo": "fotos_danos",
+        "fecha": "2026-05-31"
+      },
+      {
+        "nombre": "datos_tercero-demo.pdf",
+        "tipo": "datos_tercero",
+        "fecha": "2026-05-31"
+      }
+    ]
+  },
+  {
+    "id": "DEN-AL4W4",
+    "poliza_id": "POL-ZA7CV",
+    "fecha_siniestro": "08-06-2026",
+    "fecha_denuncia": "12/06/2026",
+    "tipo": "robo_parcial",
+    "relato": "Un golpe en la parte trasera dejó la óptica rota.",
+    "tercero": null,
+    "documentos": [
+      {
+        "nombre": "registro_conductor-demo.pdf",
+        "tipo": "registro_conductor",
+        "fecha": "12/06/2026"
+      },
+      {
+        "nombre": "cedula_vehiculo-demo.pdf",
+        "tipo": "cedula_vehiculo",
+        "fecha": "12/06/2026"
+      },
+      {
+        "nombre": "fotos_danos-demo.pdf",
+        "tipo": "fotos_danos",
+        "fecha": "12/06/2026"
+      }
+    ]
+  },
+  {
+    "id": "DEN-WS53G",
+    "poliza_id": "POL-GPLEK",
+    "fecha_siniestro": "2026/06/19",
+    "fecha_denuncia": "19-06-2026",
+    "tipo": "granizo",
+    "relato": "",
+    "tercero": null,
+    "documentos": [
+      {
+        "nombre": "registro_conductor-demo.pdf",
+        "tipo": "registro_conductor",
+        "fecha": "19-06-2026"
+      },
+      {
+        "nombre": "cedula_vehiculo-demo.pdf",
+        "tipo": "cedula_vehiculo",
+        "fecha": "19-06-2026"
+      },
+      {
+        "nombre": "fotos_danos-demo.pdf",
+        "tipo": "fotos_danos",
+        "fecha": "19-06-2026"
+      }
+    ]
+  },
+  {
+    "id": "DEN-W5RV3",
+    "poliza_id": "POL-XUX5J",
+    "fecha_siniestro": "2026-06-30",
+    "fecha_denuncia": "2026/07/01",
+    "tipo": "choque_con_tercero",
+    "relato": "El parabrisas se partió con un piedrazo, sin otro vehículo en la escena.",
+    "tercero": {
+      "nombre": "Tercero ficticio 51",
+      "patente": ""
+    },
+    "documentos": [
+      {
+        "nombre": "registro_conductor-demo.pdf",
+        "tipo": "registro_conductor",
+        "fecha": "2026/07/01"
+      },
+      {
+        "nombre": "cedula_vehiculo-demo.pdf",
+        "tipo": "cedula_vehiculo",
+        "fecha": "2026/07/01"
+      },
+      {
+        "nombre": "fotos_danos-demo.pdf",
+        "tipo": "fotos_danos",
+        "fecha": "2026/07/01"
+      },
+      {
+        "nombre": "datos_tercero-demo.pdf",
+        "tipo": "datos_tercero",
+        "fecha": "2026/07/01"
+      }
+    ]
+  },
+  {
+    "id": "DEN-TXJWR",
+    "poliza_id": "POL-BC9SB",
+    "fecha_siniestro": "11/07/2026",
+    "fecha_denuncia": "2026-07-13",
+    "tipo": "choque_con_tercero",
+    "relato": "El vehículo quedó con el lateral marcado durante una maniobra corta.",
+    "tercero": {
+      "nombre": "Tercero ficticio 52",
+      "patente": "RR 052 ZZ"
+    },
+    "documentos": [
+      {
+        "nombre": "registro_conductor-demo.pdf",
+        "tipo": "registro_conductor",
+        "fecha": "2026-07-13"
+      },
+      {
+        "nombre": "cedula_vehiculo-demo.pdf",
+        "tipo": "cedula_vehiculo",
+        "fecha": "2026-07-13"
+      },
+      {
+        "nombre": "fotos_danos-demo.pdf",
+        "tipo": "fotos_danos",
+        "fecha": "2026-07-13"
+      }
+    ]
+  },
+  {
+    "id": "DEN-3USRC",
+    "poliza_id": "POL-TEMAF",
+    "fecha_siniestro": "22-07-2026",
+    "fecha_denuncia": "25/07/2026",
+    "tipo": "choque_sin_tercero",
+    "relato": "",
+    "tercero": null,
+    "documentos": [
+      {
+        "nombre": "registro_conductor-demo.pdf",
+        "tipo": "registro_conductor",
+        "fecha": "25/07/2026"
+      },
+      {
+        "nombre": "cedula_vehiculo-demo.pdf",
+        "tipo": "cedula_vehiculo",
+        "fecha": "25/07/2026"
+      },
+      {
+        "nombre": "fotos_danos-demo.pdf",
+        "tipo": "fotos_danos",
+        "fecha": "25/07/2026"
+      }
+    ]
+  },
+  {
+    "id": "DEN-QRKFF",
+    "poliza_id": "POL-DT2RV",
+    "fecha_siniestro": "2026/08/02",
+    "fecha_denuncia": "06-08-2026",
+    "tipo": "choque_con_tercero",
+    "relato": "El capó se abolló después de una caída de hielo.",
+    "tercero": {
+      "nombre": "Tercero ficticio 54",
+      "patente": ""
+    },
+    "documentos": [
+      {
+        "nombre": "registro_conductor-demo.pdf",
+        "tipo": "registro_conductor",
+        "fecha": "06-08-2026"
+      },
+      {
+        "nombre": "cedula_vehiculo-demo.pdf",
+        "tipo": "cedula_vehiculo",
+        "fecha": "06-08-2026"
+      },
+      {
+        "nombre": "fotos_danos-demo.pdf",
+        "tipo": "fotos_danos",
+        "fecha": "06-08-2026"
+      },
+      {
+        "nombre": "datos_tercero-demo.pdf",
+        "tipo": "datos_tercero",
+        "fecha": "06-08-2026"
+      }
+    ]
+  },
+  {
+    "id": "DEN-66VTJ",
+    "poliza_id": "POL-DYDJH",
+    "fecha_siniestro": "2026-08-13",
+    "fecha_denuncia": "2026/08/13",
+    "tipo": "robo_parcial",
+    "relato": "Un golpe en la parte trasera dejó la óptica rota.",
+    "tercero": null,
+    "documentos": [
+      {
+        "nombre": "registro_conductor-demo.pdf",
+        "tipo": "registro_conductor",
+        "fecha": "2026/08/13"
+      },
+      {
+        "nombre": "cedula_vehiculo-demo.pdf",
+        "tipo": "cedula_vehiculo",
+        "fecha": "2026/08/13"
+      },
+      {
+        "nombre": "fotos_danos-demo.pdf",
+        "tipo": "fotos_danos",
+        "fecha": "2026/08/13"
+      }
+    ]
+  },
+  {
+    "id": "DEN-W52W3",
+    "poliza_id": "POL-CZAPL",
+    "fecha_siniestro": "24/08/2026",
+    "fecha_denuncia": "2026-08-25",
+    "tipo": "granizo",
+    "relato": "",
+    "tercero": null,
+    "documentos": [
+      {
+        "nombre": "registro_conductor-demo.pdf",
+        "tipo": "registro_conductor",
+        "fecha": "2026-08-25"
+      },
+      {
+        "nombre": "cedula_vehiculo-demo.pdf",
+        "tipo": "cedula_vehiculo",
+        "fecha": "2026-08-25"
+      },
+      {
+        "nombre": "fotos_danos-demo.pdf",
+        "tipo": "fotos_danos",
+        "fecha": "2026-08-25"
+      }
+    ]
+  },
+  {
+    "id": "DEN-4LCR4",
+    "poliza_id": "POL-A82V4",
+    "fecha_siniestro": "04-09-2026",
+    "fecha_denuncia": "06/09/2026",
+    "tipo": "choque_con_tercero",
+    "relato": "El parabrisas se partió con un piedrazo, sin otro vehículo en la escena.",
+    "tercero": {
+      "nombre": "Tercero ficticio 57",
+      "patente": ""
+    },
+    "documentos": [
+      {
+        "nombre": "registro_conductor-demo.pdf",
+        "tipo": "registro_conductor",
+        "fecha": "06/09/2026"
+      },
+      {
+        "nombre": "cedula_vehiculo-demo.pdf",
+        "tipo": "cedula_vehiculo",
+        "fecha": "06/09/2026"
+      },
+      {
+        "nombre": "fotos_danos-demo.pdf",
+        "tipo": "fotos_danos",
+        "fecha": "06/09/2026"
+      },
+      {
+        "nombre": "datos_tercero-demo.pdf",
+        "tipo": "datos_tercero",
+        "fecha": "06/09/2026"
+      }
+    ]
+  },
+  {
+    "id": "DEN-MMR2G",
+    "poliza_id": "POL-WW7CG",
+    "fecha_siniestro": "2026/09/15",
+    "fecha_denuncia": "18-09-2026",
+    "tipo": "choque_con_tercero",
+    "relato": "El vehículo quedó con el lateral marcado durante una maniobra corta.",
+    "tercero": {
+      "nombre": "Tercero ficticio 58",
+      "patente": "RR 058 ZZ"
+    },
+    "documentos": [
+      {
+        "nombre": "registro_conductor-demo.pdf",
+        "tipo": "registro_conductor",
+        "fecha": "18-09-2026"
+      },
+      {
+        "nombre": "cedula_vehiculo-demo.pdf",
+        "tipo": "cedula_vehiculo",
+        "fecha": "18-09-2026"
+      },
+      {
+        "nombre": "fotos_danos-demo.pdf",
+        "tipo": "fotos_danos",
+        "fecha": "18-09-2026"
+      }
+    ]
+  },
+  {
+    "id": "DEN-BGQUP",
+    "poliza_id": "POL-GEZ36",
+    "fecha_siniestro": "2026-03-10",
+    "fecha_denuncia": "2026/03/14",
+    "tipo": "choque_sin_tercero",
+    "relato": "",
+    "tercero": null,
+    "documentos": [
+      {
+        "nombre": "registro_conductor-demo.pdf",
+        "tipo": "registro_conductor",
+        "fecha": "2026/03/14"
+      },
+      {
+        "nombre": "cedula_vehiculo-demo.pdf",
+        "tipo": "cedula_vehiculo",
+        "fecha": "2026/03/14"
+      },
+      {
+        "nombre": "fotos_danos-demo.pdf",
+        "tipo": "fotos_danos",
+        "fecha": "2026/03/14"
+      }
+    ]
+  },
+  {
+    "id": "DEN-ZXABA",
+    "poliza_id": "POL-RXLDX",
+    "fecha_siniestro": "21/03/2026",
+    "fecha_denuncia": "2026-03-21",
+    "tipo": "choque_con_tercero",
+    "relato": "El capó se abolló después de una caída de hielo.",
+    "tercero": {
+      "nombre": "Tercero ficticio 60",
+      "patente": ""
+    },
+    "documentos": [
+      {
+        "nombre": "registro_conductor-demo.pdf",
+        "tipo": "registro_conductor",
+        "fecha": "2026-03-21"
+      },
+      {
+        "nombre": "cedula_vehiculo-demo.pdf",
+        "tipo": "cedula_vehiculo",
+        "fecha": "2026-03-21"
+      },
+      {
+        "nombre": "fotos_danos-demo.pdf",
+        "tipo": "fotos_danos",
+        "fecha": "2026-03-21"
+      },
+      {
+        "nombre": "datos_tercero-demo.pdf",
+        "tipo": "datos_tercero",
+        "fecha": "2026-03-21"
+      }
+    ]
+  },
+  {
+    "id": "DEN-KGTH7",
+    "poliza_id": "POL-94UYT",
+    "fecha_siniestro": "01-04-2026",
+    "fecha_denuncia": "02/04/2026",
+    "tipo": "robo_parcial",
+    "relato": "Un golpe en la parte trasera dejó la óptica rota.",
+    "tercero": null,
+    "documentos": [
+      {
+        "nombre": "registro_conductor-demo.pdf",
+        "tipo": "registro_conductor",
+        "fecha": "02/04/2026"
+      },
+      {
+        "nombre": "cedula_vehiculo-demo.pdf",
+        "tipo": "cedula_vehiculo",
+        "fecha": "02/04/2026"
+      },
+      {
+        "nombre": "fotos_danos-demo.pdf",
+        "tipo": "fotos_danos",
+        "fecha": "02/04/2026"
+      }
+    ]
+  },
+  {
+    "id": "DEN-M7NL2",
+    "poliza_id": "POL-7D55V",
+    "fecha_siniestro": "2026/04/12",
+    "fecha_denuncia": "14-04-2026",
+    "tipo": "granizo",
+    "relato": "",
+    "tercero": null,
+    "documentos": [
+      {
+        "nombre": "registro_conductor-demo.pdf",
+        "tipo": "registro_conductor",
+        "fecha": "14-04-2026"
+      },
+      {
+        "nombre": "cedula_vehiculo-demo.pdf",
+        "tipo": "cedula_vehiculo",
+        "fecha": "14-04-2026"
+      },
+      {
+        "nombre": "fotos_danos-demo.pdf",
+        "tipo": "fotos_danos",
+        "fecha": "14-04-2026"
+      }
+    ]
+  },
+  {
+    "id": "DEN-QCNBQ",
+    "poliza_id": "POL-4MRVC",
+    "fecha_siniestro": "2026-04-23",
+    "fecha_denuncia": "2026/04/26",
+    "tipo": "choque_con_tercero",
+    "relato": "El parabrisas se partió con un piedrazo, sin otro vehículo en la escena.",
+    "tercero": {
+      "nombre": "Tercero ficticio 63",
+      "patente": ""
+    },
+    "documentos": [
+      {
+        "nombre": "registro_conductor-demo.pdf",
+        "tipo": "registro_conductor",
+        "fecha": "2026/04/26"
+      },
+      {
+        "nombre": "cedula_vehiculo-demo.pdf",
+        "tipo": "cedula_vehiculo",
+        "fecha": "2026/04/26"
+      },
+      {
+        "nombre": "fotos_danos-demo.pdf",
+        "tipo": "fotos_danos",
+        "fecha": "2026/04/26"
+      },
+      {
+        "nombre": "datos_tercero-demo.pdf",
+        "tipo": "datos_tercero",
+        "fecha": "2026/04/26"
+      }
+    ]
+  }
+]

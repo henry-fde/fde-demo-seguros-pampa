@@ -1,0 +1,28 @@
+# Datos de muestra
+
+Todo es ficticio. Titulares «Titular ficticio NN», terceros «Tercero ficticio NN», patentes de las series `QQ` y `RR`. No hay DNI ni direcciones.
+
+`uv run pampa datos` regenera `polizas.csv` y `denuncias.json` con la semilla `20261120`. Los YAML no se regeneran: son el catálogo que la revisión lee.
+
+Si editas el CSV o el JSON a mano, ese comando los vuelve a la semilla.
+
+## Archivos
+
+- `polizas.csv`: 30 pólizas de auto. Número, titular, vigencia, patente y cobertura contratada (responsabilidad civil, terceros completo o todo riesgo).
+- `denuncias.json`: 40 denuncias. 14 completas y 26 incompletas.
+- `documentos_por_tipo.yaml`: documentos y datos que pide cada tipo de auto.
+- `campos_crm.yaml`: campos del legajo en el CRM del partner. HO1 no los lee. HO2 los usa para pedirlos como los carga el armado del legajo.
+
+## Suciedad a propósito
+
+Los formatos conviven en todo el lote. Estos cinco casos están fijos para la demo:
+
+| Id | Qué tiene de sucio | Con el código correcto |
+| --- | --- | --- |
+| `DEN-DOC0Q` | La clave `nombre` de las fotos existe y el valor está vacío | Incompleta. Falta el documento de fotos |
+| `DEN-FEC2K` | El siniestro es posterior a la denuncia | Completa, con alerta de fechas |
+| `DEN-VEN8C` | La póliza `POL-V3NCQ` ya no regía en la fecha del siniestro | Completa, con alerta de vigencia |
+| `DEN-PAT7M` | La patente del tercero, en otro formato, es la del asegurado | Completa, con alerta de patente |
+| `DEN-FEC0X` | La fecha del siniestro es `32/13/2026` | Incompleta. La fecha no se puede leer |
+
+Las patentes aparecen como `QQ 000 ZZ`, `qq001zz`, `QQ002ZZ`, `QQ-003-ZZ` y `QQQ 105`. Las fechas aparecen como `2026-03-12`, `10/03/2026`, `20-08-2026` y `2026/06/05`.

@@ -1,0 +1,47 @@
+# Campos obligatorios del legajo en el CRM del partner.
+# HO1 no los consulta. HO2 los usa para pedirlos como los carga el armado del legajo.
+campos:
+  - nombre_interno: CLM_ID
+    tipo: texto
+    descripcion: Identificador de la denuncia
+    obligatorio: true
+  - nombre_interno: POL_ID
+    tipo: texto
+    descripcion: Número de póliza
+    obligatorio: true
+  - nombre_interno: FEC_SIN
+    tipo: fecha
+    descripcion: Fecha del siniestro
+    obligatorio: true
+  - nombre_interno: FEC_DEN
+    tipo: fecha
+    descripcion: Fecha de la denuncia
+    obligatorio: true
+  - nombre_interno: TIP_SIN
+    tipo: texto
+    descripcion: Tipo de siniestro de auto
+    obligatorio: true
+  - nombre_interno: PAT_VEH
+    tipo: texto
+    descripcion: Patente del vehículo asegurado
+    obligatorio: true
+  - nombre_interno: RELATO
+    tipo: texto_largo
+    descripcion: Relato breve del hecho
+    obligatorio: true
+  - nombre_interno: TER_NOM
+    tipo: texto
+    descripcion: Nombre del tercero, si participa
+    obligatorio: false
+  - nombre_interno: TER_PAT
+    tipo: texto
+    descripcion: Patente del tercero, si participa
+    obligatorio: false
+  - nombre_interno: DOC_ADJ
+    tipo: lista
+    descripcion: Metadatos de los documentos adjuntos
+    obligatorio: true
+  - nombre_interno: EST_LEG
+    tipo: texto
+    descripcion: Estado del legajo, completa o incompleta
+    obligatorio: true
