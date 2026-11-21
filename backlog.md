@@ -1,15 +1,17 @@
 # Backlog
 
-HO1 está hecho. Lo que sigue, en orden.
+HO1 y HO2 están hechos. Lo que sigue, en orden.
 
 ## HO2. Conversación, guardrails y tool
 
-1. Agente conversacional que pide lo que falta, en el orden de los campos del CRM (`data/campos_crm.yaml`).
-2. Guardrails: el agente no dice que algo está cubierto ni lo aprueba.
-3. Tool que llama a `POST /api/v1/denuncias/revisar`.
-4. Secreto de esa tool en el entorno, comparado en el endpoint. Sigue fuera del código.
-5. Despliegue del endpoint para que la tool lo alcance.
-6. Tratar fotos y relatos como datos de terceros: no mandarlos a un servicio que IT no haya aprobado.
+Hecho en el repo. Falta que el instructor publique el servicio en Railway y pegue los textos en Faro.
+
+1. Agente que pide lo que falta, de a una. Los textos están en `docs/agente/`.
+2. Guardrail de cobertura en `prompt-v2.md`. `prompt-v1.md` no lo trae, a propósito.
+3. Tool `POST /api/v1/denuncias/guiada`, no la revisión local de HO1.
+4. Secreto en `TOOL_SECRET_HEADER` y `TOOL_SECRET`. Fuera del código.
+5. Imagen y `railway.json` listos. El despliegue lo hace el instructor.
+6. El chat no sube archivos: lo declarado queda pendiente de carga.
 
 ## HO3. Evals y demo interna
 

@@ -32,6 +32,6 @@ Estas decisiones están tomadas para que el slice corra, y se pueden cambiar con
 - Qué documentos pide cada tipo. Se edita `data/documentos_por_tipo.yaml` y se vuelve a correr la revisión.
 - Que una alerta no pase el legajo a incompleto ni lo convierta en un veredicto. Está marcado en `src/pampa/revisar.py`.
 - La semilla del lote y el corte 14/26. Está marcado en `src/pampa/generar.py`.
-- Dejar el endpoint sin secreto hasta HO2. Está marcado en `src/pampa/api.py`.
+- El secreto de la tool y el texto que deriva a una persona. Están marcados en `src/pampa/api.py` y `src/pampa/guiar.py`. El endpoint local de HO1 sigue sin secreto.
 
 No se reabre en vivo la regla de cobertura: el agente no decide.

@@ -8,7 +8,8 @@ Este repo es material de clase. Además de la lista blanca de `AGENTS.md`, se ve
 - `decisiones.md`
 - `backlog.md`
 - `docs/plan-sprint.md`
-- `docs/demo-ho1.md` y los `docs/demo-hoN.md` de las sesiones que sigan
+- `docs/demo-ho1.md`, `docs/demo-ho2.md` y los `docs/demo-hoN.md` de las sesiones que sigan
+- `docs/agente/`: textos que se pegan en el constructor de Faro
 - `data/README.md`
 - `evals/README.md`
 
@@ -26,8 +27,17 @@ Atajos de datos e interfaz, alcance de autos, veredicto prohibido y secreto fuer
 
 - No hay base de datos. La muestra son archivos, así que no hay `.dbml` ni migraciones. El CRM del partner sigue afuera.
 - El log JSON usa la librería `logging` de la biblioteca estándar. Alcanza para un handler y un formato, sin otra dependencia.
-- El tope de pedidos vive en memoria del proceso. Sirve para el endpoint local. En el despliegue de HO2 pasa a la puerta de entrada.
+- El tope de pedidos vive en memoria del proceso. HO2 lo mantiene en el mismo proceso y no cuenta `GET /api/v1/salud`. Una puerta de entrada queda como camino posterior.
 - Una alerta no cambia `completa` o `incompleta`. Se puede rehacer en el cálculo de estado marcado con `# DEMO:`.
 - No se publica la interfaz de Swagger. La CSP queda en `default-src 'none'` y el esquema se lee en `/openapi.json`.
 - PyYAML (MIT) lee el catálogo. `types-PyYAML` (Apache-2.0) es solo para el typecheck.
 - Las pruebas usan `httpx` con `TestClient`. Starlette avisa que prefiere `httpx2`. Ese aviso se filtra en pytest: no se suma el paquete nuevo sin mirar la licencia.
+
+## Implementación de HO2
+
+- `POST /api/v1/denuncias/guiada` exige `TOOL_SECRET_HEADER` y `TOOL_SECRET`, leídos con `BaseSettings` y sin prefijo `PAMPA_`. La comparación usa `hmac.compare_digest` sobre la huella SHA-256, para que el largo distinto no corte antes. Si el secreto no está configurado, nadie pasa.
+- Con `PAMPA_ENTORNO=produccion` el proceso solo registra la tool y `GET /api/v1/salud`. La revisión de HO1 queda en local y sin secreto. No hay CORS en producción: Faro llama desde su servidor. El esquema OpenAPI tampoco se publica ahí.
+- La fecha de la denuncia guiada es la fecha del servidor. El chat es el momento del aviso. No se le pide al asegurado.
+- El estado de la tool es `incompleta` o `lista_para_revision`. Dentro del legajo, `EST_LEG` sigue siendo `completa` o `incompleta`. Ninguno de los dos es un veredicto.
+- El legajo CRM sale con los nombres y el orden de `data/campos_crm.yaml`. El genérico renombra esas mismas claves.
+- Railway corre la imagen del `Dockerfile`. `railway.json` fija el health check en `/api/v1/salud` y el comando de uvicorn sobre `$PORT`. El secreto no entra en la imagen.

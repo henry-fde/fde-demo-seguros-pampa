@@ -52,7 +52,7 @@ class CabecerasDeSeguridad:
 
 
 class LimiteDeTasa:
-    # ponytail: [mover el tope a la puerta de entrada cuando HO2 despliegue el servicio]
+    # ponytail: [mover el tope a la puerta de entrada si el servicio deja de ser un solo proceso]
     def __init__(self, app: ASGIApp, limite: int) -> None:
         self.app = app
         self.limite = limite
@@ -60,6 +60,9 @@ class LimiteDeTasa:
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        if scope.get("path") == "/api/v1/salud":
             await self.app(scope, receive, send)
             return
         cliente = scope.get("client")

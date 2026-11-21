@@ -9,9 +9,11 @@ _ORIGENES_LOCALES = "http://127.0.0.1:8000,http://localhost:8000"
 class Ajustes(BaseSettings):
     model_config = SettingsConfigDict(
         env_prefix="PAMPA_",
+        env_prefix_target="variable",
         env_file=".env",
         env_file_encoding="utf-8",
         extra="ignore",
+        populate_by_name=True,
     )
 
     entorno: str = "local"
@@ -19,6 +21,9 @@ class Ajustes(BaseSettings):
     origenes_cors: str = _ORIGENES_LOCALES
     limite_por_minuto: int = Field(default=60, ge=1, le=600)
     dir_datos: str = ""
+    # El prefijo PAMPA_ no aplica a los alias. El valor no tiene default usable.
+    tool_secret_header: str = Field(default="", validation_alias="TOOL_SECRET_HEADER")
+    tool_secret: str = Field(default="", validation_alias="TOOL_SECRET")
 
     @field_validator("entorno")
     @classmethod

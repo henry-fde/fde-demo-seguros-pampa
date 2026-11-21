@@ -131,3 +131,67 @@ class CamposCrm(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     campos: list[CampoCrm]
+
+
+class DocumentoDeclarado(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    tipo: str = Field(min_length=1, max_length=64)
+
+
+class PedidoGuiado(BaseModel):
+    """Lo que el agente juntó en el chat. No trae archivos."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    numero_poliza: str | None = Field(default=None, pattern=PATRON_POLIZA)
+    patente: str = Field(default="", max_length=20)
+    tipo_siniestro: str = Field(default="", max_length=64)
+    fecha_siniestro: str = Field(default="", max_length=40)
+    relato: str = Field(default="", max_length=2000)
+    tercero: Tercero | None = None
+    documentos_declarados: list[DocumentoDeclarado] = Field(default_factory=list, max_length=30)
+    formato_legajo: Literal["generico", "crm"] = "generico"
+
+    @model_validator(mode="after")
+    def al_menos_un_identificador(self) -> "PedidoGuiado":
+        if self.numero_poliza is None and not self.patente.strip():
+            raise ValueError("Indica numero_poliza o patente.")
+        return self
+
+
+class FaltanteGuiado(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    codigo: str
+    descripcion: str
+    pregunta: str = Field(description="Frase corta para pedirle este dato a la persona.")
+
+
+class DocumentoPendiente(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    tipo: str
+    carga: Literal["pendiente_de_carga"] = "pendiente_de_carga"
+
+
+ValorLegajo = str | list[DocumentoPendiente]
+EstadoGuiado = Literal["incompleta", "lista_para_revision"]
+
+
+class Salud(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    estado: Literal["ok"]
+
+
+class ResultadoGuiado(BaseModel):
+    """Pre-validación conversacional. No es un veredicto de cobertura."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    estado: EstadoGuiado
+    faltantes: list[FaltanteGuiado]
+    alertas: list[Alerta]
+    legajo: dict[str, ValorLegajo] | None = None
+    siguiente_paso: str

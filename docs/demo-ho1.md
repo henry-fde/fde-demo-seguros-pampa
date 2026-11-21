@@ -90,4 +90,4 @@ Un documento cuenta solo si el nombre de archivo, ya sin espacios, no está vac�
 | `src/pampa/revisar.py` | 166 | El log no guarda relato, nombres ni patentes |
 | `src/pampa/generar.py` | 9 | Semilla `20261120`, corte 14/26 y fecha fija 2026-11-20 |
 | `src/pampa/servicio.py` | 44 | Cada revisión vuelve a leer el YAML |
-| `src/pampa/api.py` | 70 | El endpoint no exige secreto hasta HO2 |
+| `src/pampa/api.py` | 129 | El secreto de la tool se compara en HO2. El endpoint local de HO1 sigue sin secreto |

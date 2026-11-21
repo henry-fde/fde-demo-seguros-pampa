@@ -7,7 +7,7 @@ La muestra refleja el caso de clase: 2.400 denuncias por mes, 35% completas al p
 ## Estado por sesión
 
 - HO1, hecho: datos de muestra, slice local, decisiones, plan y guion.
-- HO2, pendiente: agente conversacional, guardrails, tool y despliegue.
+- HO2, hecho en el repo: denuncia guiada, secreto, textos del agente y empaquetado para Railway. El despliegue y el pegado en Faro los hace el instructor.
 - HO3, pendiente: evals.
 - HO4, pendiente: desarrollo guiado por la demo y demo day.
 
@@ -24,15 +24,22 @@ El segundo comando regenera `data/polizas.csv` y `data/denuncias.json` con la se
 
 ## Variables de entorno
 
-Ninguna es obligatoria para correr en local. Los nombres, sin valores, están en `.env.example`:
+Los nombres, sin valores, están en `.env.example`. No pongas credenciales en el código.
 
-- `PAMPA_ENTORNO`
+Local, todas opcionales:
+
+- `PAMPA_ENTORNO` (`local` o `produccion`)
 - `PAMPA_NIVEL_LOG`
 - `PAMPA_ORIGENES_CORS`
 - `PAMPA_LIMITE_POR_MINUTO`
 - `PAMPA_DIR_DATOS`
 
-No hay secreto en HO1. No pongas credenciales en el código. Si más adelante un valor es secreto, va en el entorno y en `.env.example` vacío.
+La tool, obligatorias para que `POST /api/v1/denuncias/guiada` responda 200:
+
+- `TOOL_SECRET_HEADER`: nombre del encabezado. En la demo, `X-Pampa-Tool`.
+- `TOOL_SECRET`: valor del secreto. El mismo texto va en Railway y en el constructor de Faro.
+
+En el servicio de Railway carga también `PAMPA_ENTORNO=produccion`. La imagen ya lo trae, y el directorio de datos queda en `/app/data`. No hace falta CORS: Faro llama desde su servidor.
 
 ## Comandos
 
@@ -46,12 +53,27 @@ uv run ruff format --check .
 uv run mypy src tests
 ```
 
-El endpoint es `POST /api/v1/denuncias/revisar`. El esquema está en `http://127.0.0.1:8000/openapi.json`.
+En local, `POST /api/v1/denuncias/revisar` no pide secreto. `POST /api/v1/denuncias/guiada` sí. El esquema local está en `http://127.0.0.1:8000/openapi.json`.
+
+Con `PAMPA_ENTORNO=produccion` el proceso solo sirve `POST /api/v1/denuncias/guiada` y `GET /api/v1/salud`.
+
+## Despliegue en Railway
+
+No está publicado desde este repo. Cuando lo publiques:
+
+1. Crea un servicio vacío en Railway y conéctalo a este repositorio.
+2. Railway toma el `Dockerfile` y `railway.json`. El health check es `GET /api/v1/salud`. El proceso escucha en `0.0.0.0` y en `$PORT`.
+3. En las variables del servicio carga `TOOL_SECRET_HEADER`, `TOOL_SECRET` y `PAMPA_ENTORNO=produccion`. El secreto lo escribes tú. No lo dejes en el repo.
+4. Genera el dominio HTTPS de Railway.
+5. En Faro, la URL de la tool es `https://<ese-dominio>/api/v1/denuncias/guiada`. El encabezado lleva el mismo nombre y el mismo valor.
+6. Comprueba `GET /api/v1/salud` (200) y un POST sin encabezado (401). La ruta `/api/v1/denuncias/revisar` no tiene que existir.
 
 ## Documentación
 
 - [Índice](docs/index.md)
 - [Cómo se corre la demo de HO1](docs/demo-ho1.md)
+- [Cómo se corre la demo de HO2](docs/demo-ho2.md)
+- [Textos del agente](docs/agente/prompt-v1.md)
 - [Plan del sprint](docs/plan-sprint.md)
 - [Decisiones del engagement](decisiones.md)
 - [Backlog](backlog.md)

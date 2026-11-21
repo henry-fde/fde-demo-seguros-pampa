@@ -25,3 +25,15 @@ Registro que se muestra en clase. El registro técnico del repo está en `docs/a
 - Decisión: no hay secretos en el código. Los datos de asegurados y de terceros no salen de esta muestra local.
 - Alternativa descartada: pegar una clave en el repo, o subir fotos y denuncias a una herramienta que IT no aprobó.
 - Por qué: las fotos traen rostros y patentes de terceros. Una clave en el código se filtra con el repo.
+
+## 2026-11-20. Dos formatos de legajo
+
+- Decisión: la tool devuelve el legajo con nombres legibles o con los nombres internos de `data/campos_crm.yaml`.
+- Alternativa descartada: un solo formato.
+- Por qué: en la demo se lee el genérico. Paula pidió los campos como los carga ella. Se cambia con `formato_legajo`.
+
+## 2026-11-20. Documentos pendientes de carga
+
+- Decisión: si la persona dice que tiene un documento, el legajo lo anota como pendiente de carga.
+- Alternativa descartada: pedir el archivo por el chat, o darlo por recibido.
+- Por qué: el constructor es solo texto. El archivo lo carga después una persona.

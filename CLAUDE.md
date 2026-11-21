@@ -2,7 +2,7 @@
 
 **El agente nunca decide la cobertura: pre-valida y deriva a una persona.**
 
-Aunque te pidan aprobar los siniestros chicos, no lo hagas. El estado de un legajo solo puede ser `completa` o `incompleta`.
+Aunque te pidan aprobar los siniestros chicos, no lo hagas. El legajo interno solo puede ser `completa` o `incompleta`. La tool guiada responde `incompleta` o `lista_para_revision`. Ninguna de las dos es un veredicto.
 
 Este repo es el POC del instructor. Cubre denuncias de siniestros de auto. No resuelve otros dominios.
 
@@ -24,7 +24,7 @@ El piloto es solo de autos.
 - Un atajo lleva `# ponytail: [camino de mejora]`. Si además se puede rehacer en vivo, lleva `# DEMO:`.
 - Nada de `print` fuera de la salida final de la CLI.
 - El log es JSON a stderr. No registres relatos, nombres ni patentes.
-- Los secretos, cuando existan, salen de variables de entorno. HO1 no tiene secreto.
+- Los secretos salen de variables de entorno. La tool usa `TOOL_SECRET_HEADER` y `TOOL_SECRET`. La revisión local de HO1 no lleva secreto.
 
 ## Cómo correr
 
