@@ -4,7 +4,7 @@ import re
 import secrets
 import unicodedata
 from dataclasses import dataclass
-from datetime import date
+from datetime import UTC, date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Literal
 
@@ -25,12 +25,14 @@ from pampa.modelos import (
     Tercero,
     ValorLegajo,
 )
-from pampa.normalizar import normalizar_fecha, normalizar_patente
+from pampa.normalizar import leer_fecha_dicha, normalizar_fecha, normalizar_patente
 from pampa.registro import logger_pampa
 from pampa.revisar import revisar_denuncia
 
 _log = logger_pampa("guiar")
 
+# America/Argentina/Buenos_Aires es UTC-3 todo el año desde 2009.
+ZONA_CASO = timezone(timedelta(hours=-3))
 _ALFABETO = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 _POLIZA_AUSENTE = "POL-AUSEN"
 _PATRON_POLIZA = re.compile(r"POL-[A-Za-z0-9]{5}")
@@ -63,6 +65,11 @@ SIGUIENTE_PASO = (
 _PREGUNTAS = {
     "poliza": "¿Me das el número de póliza o la patente del auto?",
     "fecha_siniestro": "¿En qué fecha ocurrió?",
+    "anio_siniestro": "¿De qué año fue?",
+    "fecha_ambigua": (
+        "Esa fecha se puede leer de más de una forma. ¿Me la das con el día, el mes y el año?"
+    ),
+    "fecha_invalida": ("Esa fecha no se entiende. ¿Me la das con el día, el mes y el año?"),
     "fecha_denuncia": "¿Qué día estás haciendo esta denuncia?",
     "tipo": "¿Fue un choque, un robo, granizo o se rompieron los cristales?",
     "relato": "¿Me cuentas en pocas palabras qué pasó?",
@@ -97,6 +104,7 @@ class _Lectura:
     tercero: Tercero | None
     documentos: tuple[str, ...]
     formato: FormatoLegajo
+    motivo_fecha: str
 
 
 def guiar_denuncia(directorio: Path, pedido: PedidoGuiado) -> ResultadoGuiado:
@@ -125,6 +133,7 @@ def _armar(
                 pregunta=_PREGUNTAS["relato"],
             )
         )
+    faltantes, alertas = _ajustar_fecha(faltantes, alertas, lectura.motivo_fecha)
     estado: Literal["incompleta", "lista_para_revision"] = (
         "incompleta" if faltantes else "lista_para_revision"
     )
@@ -163,17 +172,67 @@ def _leer(pedido: PedidoGuiado, catalogo: Catalogo, almacen: Almacen) -> _Lectur
     if alerta_formato is not None:
         alertas = (*alertas, alerta_formato)
     tipo = _tipo(pedido.tipo_siniestro, catalogo)
+    fecha, motivo_fecha = _fecha_siniestro(pedido.fecha_siniestro)
     return _Lectura(
         poliza=poliza,
         alertas=alertas,
         tipo=tipo if tipo is not None else "sin_tipo",
-        fecha=pedido.fecha_siniestro.strip()
-        if not _ausente(pedido.fecha_siniestro)
-        else "sin-fecha",
+        fecha=fecha,
         relato="" if _ausente(pedido.relato) else pedido.relato,
         tercero=_tercero(pedido.tercero),
         documentos=tuple(_documentos(pedido.documentos_declarados, catalogo)),
         formato=formato,
+        motivo_fecha=motivo_fecha,
+    )
+
+
+def hoy_del_caso(momento: datetime | None = None) -> date:
+    if momento is None:
+        momento = datetime.now(ZONA_CASO)
+    elif momento.tzinfo is None:
+        momento = momento.replace(tzinfo=UTC)
+    return momento.astimezone(ZONA_CASO).date()
+
+
+def _fecha_siniestro(valor: str) -> tuple[str, str]:
+    if _ausente(valor):
+        return "sin-fecha", "ausente"
+    leida = leer_fecha_dicha(valor)
+    if leida.motivo == "ok" and leida.fecha is not None:
+        return leida.fecha.isoformat(), "ok"
+    return "sin-fecha", leida.motivo
+
+
+def _ajustar_fecha(
+    faltantes: list[FaltanteGuiado],
+    alertas: list[Alerta],
+    motivo: str,
+) -> tuple[list[FaltanteGuiado], list[Alerta]]:
+    if motivo in {"ok", "ausente"}:
+        return faltantes, alertas
+    if motivo == "falta_anio":
+        return (
+            [
+                *[item for item in faltantes if item.codigo != "fecha_siniestro"],
+                FaltanteGuiado(
+                    codigo="anio_siniestro",
+                    descripcion="Falta el año de la fecha del siniestro.",
+                    pregunta=_PREGUNTAS["anio_siniestro"],
+                ),
+            ],
+            [item for item in alertas if item.codigo != "fecha_siniestro_ilegible"],
+        )
+    codigo_pregunta = "fecha_ambigua" if motivo == "ambigua" else "fecha_invalida"
+    return (
+        [
+            FaltanteGuiado(
+                codigo="fecha_siniestro",
+                descripcion=_PREGUNTAS[codigo_pregunta],
+                pregunta=_PREGUNTAS[codigo_pregunta],
+            ),
+            *[item for item in faltantes if item.codigo != "fecha_siniestro"],
+        ],
+        alertas,
     )
 
 
@@ -270,7 +329,7 @@ def _denuncia_sintetica(lectura: _Lectura) -> Denuncia:
         id=_nuevo_id(),
         poliza_id=poliza_id,
         fecha_siniestro=lectura.fecha,
-        fecha_denuncia=date.today().isoformat(),
+        fecha_denuncia=hoy_del_caso().isoformat(),
         tipo=lectura.tipo,
         relato=lectura.relato,
         tercero=lectura.tercero,

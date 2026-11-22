@@ -1,6 +1,7 @@
 """Tool guiada: secreto, legajo y rutas de producción."""
 
 from collections.abc import Iterator
+from datetime import UTC, date, datetime
 from typing import cast
 
 import pytest
@@ -10,6 +11,7 @@ from httpx import Response
 from pampa.api import crear_app
 from pampa.catalogo import cargar_campos_crm
 from pampa.config import Ajustes
+from pampa.guiar import hoy_del_caso
 from tests.fabrica import DATOS, PROHIBIDO
 
 HEADER = "x-faro-tool-secret"
@@ -168,6 +170,64 @@ def test_patente_encuentra_la_poliza(cliente_tool: TestClient) -> None:
     respuesta = _post(cliente_tool, _pedido(poliza_o_patente="qq 002 zz"))
     assert respuesta.status_code == 200
     assert respuesta.json()["legajo"]["numero_de_poliza"] == "POL-4G5JJ"
+
+
+@pytest.mark.parametrize(
+    "texto",
+    ["3 de abril de 2026", "03/04/2026", "3-4-2026", "2026-04-03"],
+)
+def test_cada_formato_de_fecha_queda_en_el_legajo(cliente_tool: TestClient, texto: str) -> None:
+    respuesta = _post(cliente_tool, _pedido(fecha_siniestro=texto))
+    assert respuesta.status_code == 200
+    assert respuesta.json()["legajo"]["fecha_del_siniestro"] == "2026-04-03"
+    _sin_veredicto(respuesta.text)
+
+
+def test_sin_anio_pregunta_solo_el_anio(cliente_tool: TestClient) -> None:
+    respuesta = _post(cliente_tool, _pedido(fecha_siniestro="3 de abril"))
+    assert respuesta.status_code == 200
+    cuerpo = respuesta.json()
+    assert cuerpo["estado"] == "incompleta"
+    assert cuerpo["legajo"] is None
+    anios = [item for item in cuerpo["faltantes"] if item["codigo"] == "anio_siniestro"]
+    assert len(anios) == 1
+    assert anios[0]["pregunta"] == "¿De qué año fue?"
+    assert not any(item["codigo"] == "fecha_siniestro" for item in cuerpo["faltantes"])
+    assert "2026" not in respuesta.text
+    _sin_veredicto(respuesta.text)
+
+
+def test_fecha_ambigua_o_invalida_pregunta_de_nuevo(cliente_tool: TestClient) -> None:
+    ambigua = _post(cliente_tool, _pedido(fecha_siniestro="3/4/26"))
+    invalida = _post(cliente_tool, _pedido(fecha_siniestro="32 de abril de 2026"))
+    assert ambigua.status_code == 200
+    assert invalida.status_code == 200
+    assert "más de una forma" in ambigua.json()["faltantes"][0]["pregunta"]
+    assert "no se entiende" in invalida.json()["faltantes"][0]["pregunta"]
+    assert ambigua.json()["legajo"] is None
+    assert invalida.json()["legajo"] is None
+    _sin_veredicto(ambigua.text)
+    _sin_veredicto(invalida.text)
+
+
+def test_de_noche_utc_la_denuncia_sigue_en_el_dia_de_argentina() -> None:
+    noche = datetime(2026, 11, 22, 1, 30, tzinfo=UTC)
+    assert hoy_del_caso(noche) == date(2026, 11, 21)
+
+
+def test_fecha_posterior_sigue_siendo_alerta(
+    cliente_tool: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr("pampa.guiar.hoy_del_caso", lambda momento=None: date(2026, 4, 1))
+    respuesta = _post(cliente_tool, _pedido(fecha_siniestro="3 de abril de 2026"))
+    assert respuesta.status_code == 200
+    cuerpo = respuesta.json()
+    assert cuerpo["estado"] == "lista_para_revision"
+    assert any(item["codigo"] == "fechas_invertidas" for item in cuerpo["alertas"])
+    assert cuerpo["legajo"]["fecha_del_siniestro"] == "2026-04-03"
+    assert cuerpo["legajo"]["fecha_de_la_denuncia"] == "2026-04-01"
+    _sin_veredicto(respuesta.text)
 
 
 def test_desconocido_y_ninguno_van_a_faltantes(cliente_tool: TestClient) -> None:

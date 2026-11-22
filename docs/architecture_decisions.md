@@ -38,7 +38,8 @@ Atajos de datos e interfaz, alcance de autos, veredicto prohibido y secreto fuer
 - `POST /api/v1/denuncias/guiada` exige `TOOL_SECRET_HEADER` y `TOOL_SECRET`, leídos con `BaseSettings` y sin prefijo `PAMPA_`. Si el nombre no está en el entorno, el encabezado es `x-faro-tool-secret`. El valor va en crudo, sin Bearer. La comparación usa `hmac.compare_digest` sobre la huella SHA-256. Si el secreto no está configurado, nadie pasa.
 - El cuerpo de la tool son siete textos obligatorios. El constructor no manda listas ni objetos. La lectura está marcada con `# DEMO:` en `src/pampa/guiar.py`.
 - Con `PAMPA_ENTORNO=produccion` el proceso solo registra la tool y `GET /api/v1/salud`. La revisión de HO1 queda en local y sin secreto. No hay CORS en producción: Faro llama desde su servidor. El esquema OpenAPI tampoco se publica ahí.
-- La fecha de la denuncia guiada es la fecha del servidor. El chat es el momento del aviso. No se le pide al asegurado.
+- La fecha de la denuncia guiada es el día en America/Argentina/Buenos_Aires (UTC-3, sin horario de verano). Un servidor en UTC adelanta ese día después de las 21:00 de Argentina. No se le pide al asegurado.
+- La tool lee la fecha del siniestro como la dice una persona. Si falta el año, no lo inventa. La decisión está marcada con `# DEMO:` en `src/pampa/normalizar.py`.
 - El estado de la tool es `incompleta` o `lista_para_revision`. Dentro del legajo, `EST_LEG` sigue siendo `completa` o `incompleta`. Ninguno de los dos es un veredicto.
 - El legajo CRM sale con los nombres y el orden de `data/campos_crm.yaml`. El genérico renombra esas mismas claves.
 - Railway corre la imagen del `Dockerfile`. `railway.json` fija el health check en `/api/v1/salud` y el comando de uvicorn sobre `$PORT`. El secreto no entra en la imagen.

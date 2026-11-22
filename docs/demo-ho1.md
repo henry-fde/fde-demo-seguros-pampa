@@ -83,8 +83,8 @@ Un documento cuenta solo si el nombre de archivo, ya sin espacios, no está vac�
 
 | Archivo | Línea | Qué se decidió |
 | --- | --- | --- |
-| `src/pampa/normalizar.py` | 7 | La patente se compara en mayúsculas, solo con letras y números |
-| `src/pampa/normalizar.py` | 15 | La fecha ambigua se lee día/mes/año |
+| `src/pampa/normalizar.py` | 10 | La patente se compara en mayúsculas, solo con letras y números |
+| `src/pampa/normalizar.py` | 18 | La fecha ambigua se lee día/mes/año |
 | `src/pampa/revisar.py` | 14 | El documento vacío no cuenta, aunque la clave exista |
 | `src/pampa/revisar.py` | 155 | El estado es `completa` o `incompleta`. Una alerta no lo cambia |
 | `src/pampa/revisar.py` | 166 | El log no guarda relato, nombres ni patentes |

@@ -1,5 +1,7 @@
 # Changelog del backend
 
+- [2026-11-21] [FIX] La fecha del siniestro acepta cómo la dice una persona, y la denuncia usa el día de Argentina.
+ Archivos modificados: src/pampa/normalizar.py, src/pampa/guiar.py, tests/test_normalizar.py, tests/test_guiada.py, docs/architecture_decisions.md, docs/changelog_backend.md, docs/demo-ho2.md
 - [2026-11-21] [FIX] La tool guiada recibe siete textos obligatorios y el secreto en x-faro-tool-secret, como los manda el constructor.
  Archivos modificados: .env.example, README.md, decisiones.md, src/pampa/config.py, src/pampa/modelos.py, src/pampa/guiar.py, src/pampa/api.py, tests/test_guiada.py, docs/architecture_decisions.md, docs/changelog_backend.md, docs/demo-ho2.md, docs/agente/prompt-v1.md, docs/agente/prompt-v2.md, docs/agente/prompt-v3.md, docs/agente/tool.md
 - [2026-11-20] [FEAT] Denuncia guiada con secreto, legajo genérico o CRM, salud y empaquetado para Railway. En producción no se expone la revisión de HO1.
