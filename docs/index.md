@@ -6,6 +6,8 @@
 - [Plan del sprint](plan-sprint.md)
 - [Guion de la demo HO1](demo-ho1.md)
 - [Guion de la demo HO2](demo-ho2.md)
+- [Guion de la demo HO3](demo-ho3.md)
+- [Escenarios de simulación](../evals/escenarios.md)
 - [Transcripciones HO2](transcripciones-ho2/v1-ataque.md): v1, v2, el imprevisto de Paula y v3
 - [Textos del agente](agente/nombre.md): nombre, primer mensaje, prompts y tool para el constructor
 

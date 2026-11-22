@@ -1,5 +1,7 @@
 # Changelog del backend
 
+- [2026-11-22] [DOCS] Suite de simulaciones de HO3 y prompt v4 con la regla de alcance. Sin cambios de backend.
+ Archivos modificados: README.md, backlog.md, decisiones.md, evals/README.md, evals/escenarios.md, docs/agente/prompt-v4.md, docs/demo-ho3.md, docs/index.md, docs/architecture_decisions.md, docs/changelog_backend.md
 - [2026-11-21] [FEAT] Cierre de HO2: el comando local compara el legajo genérico y el CRM, y el repo queda como lo que pasó en Faro.
  Archivos modificados: README.md, backlog.md, decisiones.md, src/pampa/cli.py, src/pampa/guiar.py, tests/test_cli.py, docs/agente/ejemplo-denuncia.json, docs/agente/prompt-v2.md, docs/agente/prompt-v3.md, docs/demo-ho2.md, docs/transcripciones-ho2/v1-ataque.md, docs/transcripciones-ho2/v2-ataque.md, docs/transcripciones-ho2/v3-crm.md, docs/transcripciones-ho2/paula-imprevisto.md, docs/architecture_c4.md, docs/architecture_decisions.md, docs/changelog_backend.md, docs/index.md
 - [2026-11-21] [FIX] La fecha del siniestro acepta cómo la dice una persona, y la denuncia usa el día de Argentina.

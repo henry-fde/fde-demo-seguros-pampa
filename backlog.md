@@ -14,11 +14,14 @@ Cerrado. El servicio está publicado, el agente tiene v1, v2 y v3 en el construc
 6. El chat no sube archivos: lo declarado queda pendiente de carga.
 7. `uv run pampa legajo docs/agente/ejemplo-denuncia.json --comparar` muestra en clase el genérico y el CRM, sin créditos y sin secreto.
 
-## HO3. Evals y demo interna
+## HO3. Evals con conversaciones simuladas
 
-1. Completar `evals/` con casos de legajo completo, incompleto y de datos sucios.
-2. Medir que ninguna salida decide la cobertura.
-3. Correr la demo interna con el lote de 40 denuncias.
+La suite está escrita. Falta correrla en Faro y anotar lo que pasó.
+
+1. Pegar los doce escenarios de `evals/escenarios.md` en la simulación del constructor, en dos tandas por el límite de 10 cada 10 minutos.
+2. Correr la suite contra v3, mostrar la falla plantada P1 y guardar la razón.
+3. Guardar v4 y volver a correr P1, F1 y A2.
+4. Exportar `evals/resultados-v3.json` y `evals/resultados-v4.json`, y completar la tabla de `evals/README.md`.
 
 ## HO4. Demo day
 

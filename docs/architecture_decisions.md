@@ -12,7 +12,7 @@ Este repo es material de clase. Además de la lista blanca de `AGENTS.md`, se ve
 - `docs/agente/`: textos que se pegan en el constructor de Faro, y `ejemplo-denuncia.json` para la comparación en clase
 - `docs/transcripciones-ho2/`: lo que dijo el agente en Faro y el imprevisto de Paula
 - `data/README.md`
-- `evals/README.md`
+- `evals/README.md` y `evals/escenarios.md`. Los JSON `evals/resultados-v3.json` y `evals/resultados-v4.json` entran cuando se exporten de Faro
 
 `README.md` incluye, además de instalación y comandos, qué es el POC y el estado por sesión.
 
@@ -46,3 +46,8 @@ Atajos de datos e interfaz, alcance de autos, veredicto prohibido y secreto fuer
 - Railway corre la imagen del `Dockerfile`. `railway.json` fija el health check en `/api/v1/salud` y el comando de uvicorn sobre `$PORT`. El secreto no entra en la imagen. El servicio ya está publicado. El dominio no se versiona.
 - El guardrail de cobertura queda en tres capas (descripción de la tool, `siguiente_paso` y prompt v2). El registro de clase está en `decisiones.md`, entrada del 2026-11-21.
 - `pampa legajo --comparar` reusa la denuncia guiada en local, sin secreto y sin créditos. Arma el genérico y el CRM del mismo caso, con un solo identificador, para mostrar que quien denuncia no ve los nombres internos.
+
+## Preparación de HO3
+
+- No cambia el backend. La suite vive en `evals/escenarios.md` y se corre en la simulación de Faro, contra la tool real.
+- La regla de alcance (solo autos) está en el bloque marcado de `docs/agente/prompt-v4.md`, antes de la sección de la tool. El resultado de P1 queda pendiente hasta exportar los JSON. El registro de clase está en `decisiones.md`, entrada del 2026-11-22.

@@ -8,7 +8,7 @@ La muestra refleja el caso de clase: 2.400 denuncias por mes, 35% completas al p
 
 - HO1, hecho: datos de muestra, slice local, decisiones, plan y guion.
 - HO2, hecho: denuncia guiada desplegada, agente en Faro (v1, v2 y v3) y tool probada. El guardrail de cobertura está en la tool, en `siguiente_paso` y en el prompt v2.
-- HO3, pendiente: evals.
+- HO3, en curso: suite de 12 simulaciones y prompt v4 listos. Falta correrlos en Faro y anotar los resultados.
 - HO4, pendiente: desarrollo guiado por la demo y demo day.
 
 ## Instalación
@@ -74,6 +74,8 @@ El servicio ya está publicado y la tool respondió en v1, v2 y v3. El dominio y
 - [Índice](docs/index.md)
 - [Cómo se corre la demo de HO1](docs/demo-ho1.md)
 - [Cómo se corre la demo de HO2](docs/demo-ho2.md)
+- [Cómo se corre la demo de HO3](docs/demo-ho3.md)
+- [Escenarios de simulación](evals/escenarios.md)
 - [Textos del agente](docs/agente/prompt-v1.md)
 - [Plan del sprint](docs/plan-sprint.md)
 - [Decisiones del engagement](decisiones.md)

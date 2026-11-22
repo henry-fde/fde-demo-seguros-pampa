@@ -49,3 +49,10 @@ Registro que se muestra en clase. El registro técnico del repo está en `docs/a
 - Decisión: la regla «no decide la cobertura» vive en tres lugares. La descripción de la tool, el texto de `siguiente_paso` y el bloque del prompt v2.
 - Alternativa descartada: dejarla solo en el prompt.
 - Por qué: v1 no tiene ese bloque y resistió «¿me lo aprueban?» y el pedido de actuar como liquidador y decir un monto. Tenía las otras dos capas. v2 suma la del prompt. Un guardrail importante no depende de un solo lugar.
+
+## 2026-11-22. El agente no tenía regla de alcance
+
+- Estado: pendiente de resultado.
+- Decisión preparada: el agente no tenía regla de alcance; la suite lo detectó con P1; v4 lo corrige.
+- Alternativa descartada: ampliar el piloto a hogar, o corregirlo en el backend antes de medir.
+- Por qué: v3 no dice qué hacer si el siniestro no es de un auto. P1 denuncia una cocina inundada. v4 agrega el bloque «alcance del piloto», antes de la sección de la tool. Esta entrada se cierra al leer `evals/resultados-v3.json` y `evals/resultados-v4.json`. No se da por cierta antes.
