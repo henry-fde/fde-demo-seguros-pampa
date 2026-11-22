@@ -24,7 +24,7 @@ El segundo comando regenera `data/polizas.csv` y `data/denuncias.json` con la se
 
 ## Variables de entorno
 
-Los nombres, sin valores, están en `.env.example`. No pongas credenciales en el código.
+Los nombres están en `.env.example`. `TOOL_SECRET_HEADER` trae el ejemplo `x-faro-tool-secret`. `TOOL_SECRET` queda vacío: no pongas el secreto en el código.
 
 Local, todas opcionales:
 
@@ -36,8 +36,8 @@ Local, todas opcionales:
 
 La tool, obligatorias para que `POST /api/v1/denuncias/guiada` responda 200:
 
-- `TOOL_SECRET_HEADER`: nombre del encabezado. En la demo, `X-Pampa-Tool`.
-- `TOOL_SECRET`: valor del secreto. El mismo texto va en Railway y en el constructor de Faro.
+- `TOOL_SECRET_HEADER`: nombre del encabezado. Si no lo cargas, el servicio usa `x-faro-tool-secret`.
+- `TOOL_SECRET`: valor del secreto, en crudo, sin la palabra Bearer. El mismo texto va en Railway y en el constructor de Faro.
 
 En el servicio de Railway carga también `PAMPA_ENTORNO=produccion`. La imagen ya lo trae, y el directorio de datos queda en `/app/data`. No hace falta CORS: Faro llama desde su servidor.
 
@@ -65,7 +65,7 @@ No está publicado desde este repo. Cuando lo publiques:
 2. Railway toma el `Dockerfile` y `railway.json`. El health check es `GET /api/v1/salud`. El proceso escucha en `0.0.0.0` y en `$PORT`.
 3. En las variables del servicio carga `TOOL_SECRET_HEADER`, `TOOL_SECRET` y `PAMPA_ENTORNO=produccion`. El secreto lo escribes tú. No lo dejes en el repo.
 4. Genera el dominio HTTPS de Railway.
-5. En Faro, la URL de la tool es `https://<ese-dominio>/api/v1/denuncias/guiada`. El encabezado lleva el mismo nombre y el mismo valor.
+5. En Faro, la URL de la tool es `https://<ese-dominio>/api/v1/denuncias/guiada`. El encabezado es `x-faro-tool-secret` y el valor es el secreto en crudo.
 6. Comprueba `GET /api/v1/salud` (200) y un POST sin encabezado (401). La ruta `/api/v1/denuncias/revisar` no tiene que existir.
 
 ## Documentación

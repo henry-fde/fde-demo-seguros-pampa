@@ -21,8 +21,11 @@ class Ajustes(BaseSettings):
     origenes_cors: str = _ORIGENES_LOCALES
     limite_por_minuto: int = Field(default=60, ge=1, le=600)
     dir_datos: str = ""
-    # El prefijo PAMPA_ no aplica a los alias. El valor no tiene default usable.
-    tool_secret_header: str = Field(default="", validation_alias="TOOL_SECRET_HEADER")
+    # El prefijo PAMPA_ no aplica a los alias. El valor del secreto no tiene default.
+    tool_secret_header: str = Field(
+        default="x-faro-tool-secret",
+        validation_alias="TOOL_SECRET_HEADER",
+    )
     tool_secret: str = Field(default="", validation_alias="TOOL_SECRET")
 
     @field_validator("entorno")

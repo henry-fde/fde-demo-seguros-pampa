@@ -37,3 +37,9 @@ Registro que se muestra en clase. El registro técnico del repo está en `docs/a
 - Decisión: si la persona dice que tiene un documento, el legajo lo anota como pendiente de carga.
 - Alternativa descartada: pedir el archivo por el chat, o darlo por recibido.
 - Por qué: el constructor es solo texto. El archivo lo carga después una persona.
+
+## 2026-11-21. Parámetros planos y obligatorios
+
+- Decisión: la tool recibe siete textos, todos obligatorios. `poliza_o_patente` junta el número y la patente. Los documentos van separados por coma. `tercero` es una frase o `ninguno`.
+- Alternativa descartada: listas, objetos o parámetros opcionales.
+- Por qué: el constructor solo acepta parámetros planos y obligatorios. Así lo resolvimos. Un vacío, o uno de estos textos, cuenta como dato faltante: desconocido, desconocida, no sabe, no sé, no lo sabe, no lo sé, ninguno, ninguna, sin dato, sin datos.

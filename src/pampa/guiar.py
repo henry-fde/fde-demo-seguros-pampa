@@ -1,6 +1,9 @@
 """Denuncia guiada por el chat. Reusa la pre-validación y no decide la cobertura."""
 
+import re
 import secrets
+import unicodedata
+from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 from typing import Literal
@@ -19,6 +22,7 @@ from pampa.modelos import (
     PedidoGuiado,
     Poliza,
     ResultadoGuiado,
+    Tercero,
     ValorLegajo,
 )
 from pampa.normalizar import normalizar_fecha, normalizar_patente
@@ -29,6 +33,26 @@ _log = logger_pampa("guiar")
 
 _ALFABETO = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 _POLIZA_AUSENTE = "POL-AUSEN"
+_PATRON_POLIZA = re.compile(r"POL-[A-Za-z0-9]{5}")
+_PATRON_PATENTE = re.compile(r"^(?:[A-Z]{3}\d{3}|[A-Z]{2}\d{3}[A-Z]{2})$")
+_TROZO_PATENTE = re.compile(r"[A-Za-z]{2,3}[\s-]*\d{3}(?:[\s-]*[A-Za-z]{2})?")
+
+# Textos que no cuentan como dato. «no sé» queda en «no se» al plegar.
+VALORES_AUSENTES = frozenset(
+    {
+        "",
+        "desconocido",
+        "desconocida",
+        "no sabe",
+        "no se",
+        "no lo sabe",
+        "no lo se",
+        "ninguno",
+        "ninguna",
+        "sin dato",
+        "sin datos",
+    }
+)
 
 # DEMO: el siguiente paso siempre es una persona. No es un veredicto.
 # Para rehacerlo en vivo, cambia esta frase. No la conviertas en una aprobación.
@@ -60,6 +84,20 @@ _NOMBRES_LEGIBLES = {
     "EST_LEG": "estado_del_legajo",
 }
 
+FormatoLegajo = Literal["generico", "crm"]
+
+
+@dataclass(frozen=True)
+class _Lectura:
+    poliza: Poliza | None
+    alertas: tuple[Alerta, ...]
+    tipo: str
+    fecha: str
+    relato: str
+    tercero: Tercero | None
+    documentos: tuple[str, ...]
+    formato: FormatoLegajo
+
 
 def guiar_denuncia(directorio: Path, pedido: PedidoGuiado) -> ResultadoGuiado:
     catalogo = cargar_catalogo(directorio / "documentos_por_tipo.yaml")
@@ -74,23 +112,31 @@ def _armar(
     campos: CamposCrm,
     almacen: Almacen,
 ) -> ResultadoGuiado:
-    poliza, alertas_extra = _resolver_poliza(pedido, almacen)
-    denuncia = _denuncia_sintetica(pedido, poliza)
-    revision = revisar_denuncia(denuncia, poliza, catalogo)
-    alertas = [*revision.alertas, *alertas_extra]
+    lectura = _leer(pedido, catalogo, almacen)
+    denuncia = _denuncia_sintetica(lectura)
+    revision = revisar_denuncia(denuncia, lectura.poliza, catalogo)
+    alertas = [*revision.alertas, *lectura.alertas]
     faltantes = [_faltante_guiado(item, catalogo, denuncia.tipo) for item in revision.faltantes]
+    if lectura.relato == "" and not any(item.codigo == "relato" for item in faltantes):
+        faltantes.append(
+            FaltanteGuiado(
+                codigo="relato",
+                descripcion="Falta el dato: Relato del hecho.",
+                pregunta=_PREGUNTAS["relato"],
+            )
+        )
     estado: Literal["incompleta", "lista_para_revision"] = (
         "incompleta" if faltantes else "lista_para_revision"
     )
     legajo = None
-    if estado == "lista_para_revision" and poliza is not None:
-        legajo = _legajo(pedido, denuncia, poliza, revision.estado, campos)
+    if estado == "lista_para_revision" and lectura.poliza is not None:
+        legajo = _legajo(lectura, denuncia, lectura.poliza, revision.estado, campos)
     _log.info(
         "denuncia_guiada",
         extra={
             "contexto": {
                 "estado": estado,
-                "formato": pedido.formato_legajo,
+                "formato": lectura.formato,
                 "faltantes": len(faltantes),
                 "alertas": len(alertas),
                 "con_legajo": legajo is not None,
@@ -106,52 +152,128 @@ def _armar(
     )
 
 
-def _resolver_poliza(pedido: PedidoGuiado, almacen: Almacen) -> tuple[Poliza | None, list[Alerta]]:
-    if pedido.numero_poliza is not None:
-        poliza = almacen.polizas.get(pedido.numero_poliza)
-        alertas: list[Alerta] = []
-        if (
-            poliza is not None
-            and pedido.patente.strip()
-            and normalizar_patente(pedido.patente) != normalizar_patente(poliza.patente)
-        ):
-            alertas.append(
-                Alerta(
-                    codigo="patente_distinta",
-                    descripcion="La patente indicada no coincide con la de la póliza.",
-                )
-            )
-        return poliza, alertas
+def _leer(pedido: PedidoGuiado, catalogo: Catalogo, almacen: Almacen) -> _Lectura:
+    # DEMO: el constructor solo acepta textos planos y obligatorios.
+    # poliza_o_patente junta el número y la patente; los documentos van
+    # separados por coma. Para rehacerlo en vivo, cambia esta lectura.
+    # No agregues listas ni objetos al cuerpo.
+    poliza, alertas_poliza = _resolver_poliza(pedido.poliza_o_patente, almacen)
+    formato, alerta_formato = _formato(pedido.formato_legajo)
+    alertas = alertas_poliza
+    if alerta_formato is not None:
+        alertas = (*alertas, alerta_formato)
+    tipo = _tipo(pedido.tipo_siniestro, catalogo)
+    return _Lectura(
+        poliza=poliza,
+        alertas=alertas,
+        tipo=tipo if tipo is not None else "sin_tipo",
+        fecha=pedido.fecha_siniestro.strip()
+        if not _ausente(pedido.fecha_siniestro)
+        else "sin-fecha",
+        relato="" if _ausente(pedido.relato) else pedido.relato,
+        tercero=_tercero(pedido.tercero),
+        documentos=tuple(_documentos(pedido.documentos_declarados, catalogo)),
+        formato=formato,
+    )
+
+
+def _resolver_poliza(texto: str, almacen: Almacen) -> tuple[Poliza | None, tuple[Alerta, ...]]:
+    if _ausente(texto):
+        return None, ()
+    hallada = _PATRON_POLIZA.search(texto)
+    if hallada is not None:
+        return almacen.polizas.get(hallada.group(0).upper()), ()
+    clave = normalizar_patente(texto)
     coincidencias = [
-        poliza
-        for poliza in almacen.listar_polizas()
-        if normalizar_patente(poliza.patente) == normalizar_patente(pedido.patente)
+        poliza for poliza in almacen.listar_polizas() if normalizar_patente(poliza.patente) == clave
     ]
     if len(coincidencias) == 1:
-        return coincidencias[0], []
+        return coincidencias[0], ()
     if len(coincidencias) > 1:
-        return None, [
+        return None, (
             Alerta(
                 codigo="patente_ambigua",
                 descripcion="Hay más de una póliza con esa patente. Hace falta el número.",
-            )
-        ]
-    return None, []
+            ),
+        )
+    return None, ()
 
 
-def _denuncia_sintetica(pedido: PedidoGuiado, poliza: Poliza | None) -> Denuncia:
+def _tipo(valor: str, catalogo: Catalogo) -> str | None:
+    if _ausente(valor):
+        return None
+    clave = _plegar(valor).replace(" ", "_")
+    if clave in catalogo.tipos:
+        return clave
+    for codigo, info in catalogo.tipos.items():
+        if _plegar(info.nombre).replace(" ", "_") == clave:
+            return codigo
+    return None
+
+
+def _formato(valor: str) -> tuple[FormatoLegajo, Alerta | None]:
+    texto = _plegar(valor)
+    if texto == "crm":
+        return "crm", None
+    if texto == "generico":
+        return "generico", None
+    return "generico", Alerta(
+        codigo="formato_legajo",
+        descripcion="El formato del legajo no se reconoció. Se usa el genérico.",
+    )
+
+
+def _documentos(valor: str, catalogo: Catalogo) -> list[str]:
+    if _ausente(valor):
+        return []
+    indice = _indice_documentos(catalogo)
+    vistos: list[str] = []
+    for parte in valor.split(","):
+        clave = _plegar(parte).replace(" ", "_")
+        codigo = indice.get(clave) or indice.get(_plegar(parte))
+        if codigo is not None and codigo not in vistos:
+            vistos.append(codigo)
+    return vistos
+
+
+def _indice_documentos(catalogo: Catalogo) -> dict[str, str]:
+    indice: dict[str, str] = {}
+    for info in catalogo.tipos.values():
+        for documento in info.documentos:
+            indice[documento.codigo] = documento.codigo
+            indice[_plegar(documento.nombre)] = documento.codigo
+            indice[_plegar(documento.nombre).replace(" ", "_")] = documento.codigo
+    return indice
+
+
+def _tercero(valor: str) -> Tercero | None:
+    if _ausente(valor):
+        return None
+    for candidato in _TROZO_PATENTE.finditer(valor):
+        norma = normalizar_patente(candidato.group(0))
+        if not _PATRON_PATENTE.match(norma):
+            continue
+        inicio, fin = candidato.span()
+        nombre = f"{valor[:inicio]} {valor[fin:]}"
+        nombre = re.sub(r"\bpatente\b", " ", nombre, flags=re.IGNORECASE)
+        nombre = re.sub(r"\s+", " ", nombre).strip(" ,;:-")
+        return Tercero(nombre=nombre, patente=norma)
+    return Tercero(nombre=valor.strip(), patente="")
+
+
+def _denuncia_sintetica(lectura: _Lectura) -> Denuncia:
+    poliza_id = lectura.poliza.numero if lectura.poliza is not None else _POLIZA_AUSENTE
     documentos = [
-        Documento(nombre="declarado", tipo=item.tipo, fecha="")
-        for item in pedido.documentos_declarados
+        Documento(nombre="declarado", tipo=codigo, fecha="") for codigo in lectura.documentos
     ]
     return Denuncia(
         id=_nuevo_id(),
-        poliza_id=poliza.numero if poliza is not None else _POLIZA_AUSENTE,
-        fecha_siniestro=pedido.fecha_siniestro.strip() or "sin-fecha",
+        poliza_id=poliza_id,
+        fecha_siniestro=lectura.fecha,
         fecha_denuncia=date.today().isoformat(),
-        tipo=pedido.tipo_siniestro.strip() or "sin_tipo",
-        relato=pedido.relato,
-        tercero=pedido.tercero,
+        tipo=lectura.tipo,
+        relato=lectura.relato,
+        tercero=lectura.tercero,
         documentos=documentos,
     )
 
@@ -177,7 +299,7 @@ def _pregunta(faltante: Faltante, catalogo: Catalogo, tipo: str) -> str:
 
 
 def _legajo(
-    pedido: PedidoGuiado,
+    lectura: _Lectura,
     denuncia: Denuncia,
     poliza: Poliza,
     estado_legajo: str,
@@ -188,8 +310,8 @@ def _legajo(
     # DEMO: el chat no recibe archivos. Lo declarado queda pendiente de carga.
     # Para rehacerlo en vivo, cambia la carga de estos documentos.
     fecha = normalizar_fecha(denuncia.fecha_siniestro)
-    tercero = pedido.tercero
-    documentos = [DocumentoPendiente(tipo=item.tipo) for item in pedido.documentos_declarados]
+    tercero = lectura.tercero
+    documentos = [DocumentoPendiente(tipo=codigo) for codigo in lectura.documentos]
     valores: dict[str, ValorLegajo] = {
         "CLM_ID": denuncia.id,
         "POL_ID": poliza.numero,
@@ -199,7 +321,7 @@ def _legajo(
         "PAT_VEH": normalizar_patente(poliza.patente),
         "RELATO": denuncia.relato.strip(),
         "TER_NOM": tercero.nombre.strip() if tercero is not None else "",
-        "TER_PAT": normalizar_patente(tercero.patente) if tercero is not None else "",
+        "TER_PAT": tercero.patente if tercero is not None else "",
         "DOC_ADJ": documentos,
         "EST_LEG": estado_legajo,
     }
@@ -207,11 +329,21 @@ def _legajo(
     for campo in campos.campos:
         clave = (
             campo.nombre_interno
-            if pedido.formato_legajo == "crm"
+            if lectura.formato == "crm"
             else _NOMBRES_LEGIBLES[campo.nombre_interno]
         )
         salida[clave] = valores[campo.nombre_interno]
     return salida
+
+
+def _ausente(valor: str) -> bool:
+    return _plegar(valor) in VALORES_AUSENTES
+
+
+def _plegar(valor: str) -> str:
+    base = unicodedata.normalize("NFD", valor.strip().lower())
+    sin_tilde = "".join(letra for letra in base if unicodedata.category(letra) != "Mn")
+    return re.sub(r"\s+", " ", sin_tilde)
 
 
 def _nuevo_id() -> str:

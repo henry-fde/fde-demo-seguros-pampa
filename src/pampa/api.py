@@ -126,8 +126,9 @@ def _ajustes(request: Request) -> Ajustes:
 
 
 def _secreto_valido(cfg: Ajustes, request: Request) -> bool:
-    # DEMO: el secreto llega en el encabezado TOOL_SECRET_HEADER y se compara
-    # en tiempo constante con TOOL_SECRET. Los dos salen del entorno.
+    # DEMO: el secreto llega en crudo, sin Bearer, en el encabezado
+    # TOOL_SECRET_HEADER. Si esa variable no está, el nombre es
+    # x-faro-tool-secret. Se compara en tiempo constante con TOOL_SECRET.
     # Para rehacerlo en vivo, cambia el nombre o el valor en Railway y en Faro.
     # No los escribas en este archivo.
     # ponytail: [rotar el secreto desde el panel sin redeploy si la plataforma lo permite]

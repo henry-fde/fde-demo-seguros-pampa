@@ -12,9 +12,9 @@ from pampa.catalogo import cargar_campos_crm
 from pampa.config import Ajustes
 from tests.fabrica import DATOS, PROHIBIDO
 
-HEADER = "X-Pampa-Tool"
+HEADER = "x-faro-tool-secret"
 SECRETO = "secreto-de-prueba"
-_GRANIZO = ("registro_conductor", "cedula_vehiculo", "fotos_danos")
+_DOCS_GRANIZO = "registro_conductor, cedula_vehiculo, fotos_danos"
 
 
 def _ajustes(entorno: str = "local", limite: int = 60) -> Ajustes:
@@ -34,17 +34,15 @@ def cliente_tool() -> Iterator[TestClient]:
         yield cliente
 
 
-def _docs(codigos: tuple[str, ...]) -> list[dict[str, str]]:
-    return [{"tipo": codigo} for codigo in codigos]
-
-
 def _pedido(**cambios: object) -> dict[str, object]:
     base: dict[str, object] = {
-        "numero_poliza": "POL-4G5JJ",
+        "poliza_o_patente": "POL-4G5JJ",
         "tipo_siniestro": "granizo",
         "fecha_siniestro": "2026-04-03",
         "relato": "Cayó granizo sobre el capó del auto de muestra.",
-        "documentos_declarados": _docs(_GRANIZO),
+        "tercero": "ninguno",
+        "documentos_declarados": _DOCS_GRANIZO,
+        "formato_legajo": "generico",
     }
     base.update(cambios)
     return base
@@ -57,6 +55,10 @@ def _post(
 ) -> Response:
     headers = {HEADER: secreto} if secreto is not None else {}
     return cast(Response, cliente.post("/api/v1/denuncias/guiada", json=cuerpo, headers=headers))
+
+
+def test_el_encabezado_por_defecto_es_el_de_faro() -> None:
+    assert Ajustes.model_fields["tool_secret_header"].default == "x-faro-tool-secret"
 
 
 def test_el_secreto_se_lee_sin_prefijo(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -96,6 +98,12 @@ def test_secreto_vacio_en_el_entorno_no_autoriza() -> None:
     assert respuesta.json()["detail"] == "No autorizado."
 
 
+def test_bearer_no_cuenta_como_secreto(cliente_tool: TestClient) -> None:
+    respuesta = _post(cliente_tool, _pedido(), secreto=f"Bearer {SECRETO}")
+    assert respuesta.status_code == 401
+    assert respuesta.json()["detail"] == "No autorizado."
+
+
 def test_con_secreto_lista_para_revision(cliente_tool: TestClient) -> None:
     respuesta = _post(cliente_tool, _pedido())
     assert respuesta.status_code == 200
@@ -127,7 +135,12 @@ def test_formato_crm_usa_los_nombres_internos(cliente_tool: TestClient) -> None:
 def test_incompleta_trae_pregunta_y_no_trae_legajo(cliente_tool: TestClient) -> None:
     respuesta = _post(
         cliente_tool,
-        _pedido(tipo_siniestro="choque_con_tercero", documentos_declarados=[], relato=""),
+        _pedido(
+            tipo_siniestro="choque_con_tercero",
+            documentos_declarados="ninguno",
+            relato="desconocido",
+            tercero="ninguno",
+        ),
     )
     assert respuesta.status_code == 200
     cuerpo = respuesta.json()
@@ -143,7 +156,7 @@ def test_incompleta_trae_pregunta_y_no_trae_legajo(cliente_tool: TestClient) -> 
 def test_poliza_vencida_queda_lista_con_alerta(cliente_tool: TestClient) -> None:
     respuesta = _post(
         cliente_tool,
-        _pedido(numero_poliza="POL-V3NCQ", fecha_siniestro="2026-06-01"),
+        _pedido(poliza_o_patente="POL-V3NCQ", fecha_siniestro="2026-06-01"),
     )
     assert respuesta.status_code == 200
     cuerpo = respuesta.json()
@@ -152,17 +165,65 @@ def test_poliza_vencida_queda_lista_con_alerta(cliente_tool: TestClient) -> None
 
 
 def test_patente_encuentra_la_poliza(cliente_tool: TestClient) -> None:
-    pedido = _pedido()
-    del pedido["numero_poliza"]
-    pedido["patente"] = "qq 002 zz"
-    respuesta = _post(cliente_tool, pedido)
+    respuesta = _post(cliente_tool, _pedido(poliza_o_patente="qq 002 zz"))
     assert respuesta.status_code == 200
     assert respuesta.json()["legajo"]["numero_de_poliza"] == "POL-4G5JJ"
 
 
-def test_sin_poliza_ni_patente_es_422(cliente_tool: TestClient) -> None:
+def test_desconocido_y_ninguno_van_a_faltantes(cliente_tool: TestClient) -> None:
+    respuesta = _post(
+        cliente_tool,
+        _pedido(
+            poliza_o_patente="ninguno",
+            tipo_siniestro="no sabe",
+            fecha_siniestro="desconocido",
+            relato="no sé",
+            tercero="ninguno",
+            documentos_declarados="ninguno",
+        ),
+    )
+    assert respuesta.status_code == 200
+    cuerpo = respuesta.json()
+    assert cuerpo["estado"] == "incompleta"
+    assert cuerpo["legajo"] is None
+    codigos = {item["codigo"] for item in cuerpo["faltantes"]}
+    assert {"poliza", "tipo", "fecha_siniestro", "relato"} <= codigos
+    assert all(item["pregunta"] for item in cuerpo["faltantes"])
+    _sin_veredicto(respuesta.text)
+
+
+def test_documentos_separados_por_coma(cliente_tool: TestClient) -> None:
+    respuesta = _post(cliente_tool, _pedido())
+    assert respuesta.status_code == 200
+    documentos = respuesta.json()["legajo"]["documentos"]
+    assert [doc["tipo"] for doc in documentos] == [
+        "registro_conductor",
+        "cedula_vehiculo",
+        "fotos_danos",
+    ]
+
+
+def test_formato_invalido_queda_generico_con_alerta(cliente_tool: TestClient) -> None:
+    respuesta = _post(cliente_tool, _pedido(formato_legajo="excel"))
+    assert respuesta.status_code == 200
+    cuerpo = respuesta.json()
+    assert cuerpo["estado"] == "lista_para_revision"
+    assert "numero_de_poliza" in cuerpo["legajo"]
+    assert "POL_ID" not in cuerpo["legajo"]
+    assert any(item["codigo"] == "formato_legajo" for item in cuerpo["alertas"])
+    _sin_veredicto(respuesta.text)
+
+
+def test_un_campo_que_no_es_texto_no_entra(cliente_tool: TestClient) -> None:
+    pedido = _pedido(tercero={"nombre": "Ana", "patente": "RR099ZZ"})
+    respuesta = _post(cliente_tool, pedido)
+    assert respuesta.status_code == 422
+    assert respuesta.json()["status_code"] == 422
+
+
+def test_falta_un_parametro_es_422(cliente_tool: TestClient) -> None:
     pedido = _pedido()
-    del pedido["numero_poliza"]
+    del pedido["formato_legajo"]
     respuesta = _post(cliente_tool, pedido)
     assert respuesta.status_code == 422
     assert respuesta.json() == {

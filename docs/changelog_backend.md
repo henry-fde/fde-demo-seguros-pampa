@@ -1,5 +1,7 @@
 # Changelog del backend
 
+- [2026-11-21] [FIX] La tool guiada recibe siete textos obligatorios y el secreto en x-faro-tool-secret, como los manda el constructor.
+ Archivos modificados: .env.example, README.md, decisiones.md, src/pampa/config.py, src/pampa/modelos.py, src/pampa/guiar.py, src/pampa/api.py, tests/test_guiada.py, docs/architecture_decisions.md, docs/changelog_backend.md, docs/demo-ho2.md, docs/agente/prompt-v1.md, docs/agente/prompt-v2.md, docs/agente/prompt-v3.md, docs/agente/tool.md
 - [2026-11-20] [FEAT] Denuncia guiada con secreto, legajo genérico o CRM, salud y empaquetado para Railway. En producción no se expone la revisión de HO1.
  Archivos modificados: .env.example, .dockerignore, Dockerfile, railway.json, README.md, CLAUDE.md, decisiones.md, backlog.md, src/pampa/config.py, src/pampa/modelos.py, src/pampa/guiar.py, src/pampa/api.py, src/pampa/middlewares.py, tests/test_guiada.py, docs/index.md, docs/architecture_c4.md, docs/architecture_decisions.md, docs/changelog_backend.md, docs/plan-sprint.md, docs/demo-ho1.md, docs/demo-ho2.md, docs/agente/nombre.md, docs/agente/primer-mensaje.md, docs/agente/prompt-v1.md, docs/agente/prompt-v2.md, docs/agente/prompt-v3.md, docs/agente/tool.md
 - [2026-11-20] [FEAT] Slice local de pre-validación: muestra ficticia, revisión de faltantes y alertas, CLI y endpoint.

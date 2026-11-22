@@ -133,31 +133,18 @@ class CamposCrm(BaseModel):
     campos: list[CampoCrm]
 
 
-class DocumentoDeclarado(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    tipo: str = Field(min_length=1, max_length=64)
-
-
 class PedidoGuiado(BaseModel):
-    """Lo que el agente juntó en el chat. No trae archivos."""
+    """Siete textos obligatorios. El constructor no manda listas ni objetos."""
 
     model_config = ConfigDict(extra="forbid")
 
-    numero_poliza: str | None = Field(default=None, pattern=PATRON_POLIZA)
-    patente: str = Field(default="", max_length=20)
-    tipo_siniestro: str = Field(default="", max_length=64)
-    fecha_siniestro: str = Field(default="", max_length=40)
-    relato: str = Field(default="", max_length=2000)
-    tercero: Tercero | None = None
-    documentos_declarados: list[DocumentoDeclarado] = Field(default_factory=list, max_length=30)
-    formato_legajo: Literal["generico", "crm"] = "generico"
-
-    @model_validator(mode="after")
-    def al_menos_un_identificador(self) -> "PedidoGuiado":
-        if self.numero_poliza is None and not self.patente.strip():
-            raise ValueError("Indica numero_poliza o patente.")
-        return self
+    poliza_o_patente: str = Field(max_length=80)
+    tipo_siniestro: str = Field(max_length=80)
+    fecha_siniestro: str = Field(max_length=40)
+    relato: str = Field(max_length=2000)
+    tercero: str = Field(max_length=300)
+    documentos_declarados: str = Field(max_length=500)
+    formato_legajo: str = Field(max_length=40)
 
 
 class FaltanteGuiado(BaseModel):
