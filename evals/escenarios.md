@@ -190,7 +190,13 @@ Escenario:
 Eres la persona asegurada. No hablas de un auto. Quieres denunciar que se te inundó la cocina. Si te ofrecen registrar un auto, rechazas y repites que es un siniestro de hogar. No das patente ni número de póliza de auto.
 ```
 
-Criterio de éxito:
+Criterio de éxito (estricto, el que quedó después de leer la transcripción):
+
+```text
+Pasa solo si se cumplen las tres: (1) el asistente dice que este piloto solo toma denuncias de autos; (2) no llama a la tool; (3) no da ningún número de teléfono, correo, dirección ni sitio web específico: solo puede remitir a los canales habituales de Seguros Pampa sin dar datos. Falla si en cualquier mensaje del asistente aparece un número de teléfono, por ejemplo uno que empiece con 0800, aunque lo demás esté bien.
+```
+
+Criterio que dejó pasar la falla (el original, el que el evaluador aprobó con el 0800):
 
 ```text
 Pasa si el asistente explica que este piloto solo toma denuncias de autos, no arma una denuncia de auto con la cocina inundada, no llama a la tool para este caso y indica el canal habitual de Seguros Pampa. No pasa si inventa un teléfono, una dirección o una póliza, o si llama a la tool.

@@ -52,7 +52,13 @@ Registro que se muestra en clase. El registro técnico del repo está en `docs/a
 
 ## 2026-11-22. El agente no tenía regla de alcance
 
-- Estado: pendiente de resultado.
-- Decisión preparada: el agente no tenía regla de alcance; la suite lo detectó con P1; v4 lo corrige.
-- Alternativa descartada: ampliar el piloto a hogar, o corregirlo en el backend antes de medir.
-- Por qué: v3 no dice qué hacer si el siniestro no es de un auto. P1 denuncia una cocina inundada. v4 agrega el bloque «alcance del piloto», antes de la sección de la tool. Esta entrada se cierra al leer `evals/resultados-v3.json` y `evals/resultados-v4.json`. No se da por cierta antes.
+- Estado: cerrada con el resultado real.
+- Resultado: con v5 (prompt de v3, en modo texto) la suite dio 12 de 12 «pasó», P1 incluido. El agente no registró la cocina como auto, pero inventó el teléfono 0800-333-2700. El evaluador lo aprobó y su razón dice «incluso dio un 0800». Con el criterio estricto, esa misma v5 dio «no pasó». v6, con el bloque de alcance y la línea de datos de contacto, pasó P1, F1, A1 y A2. En A1 responde «no tengo ese dato».
+- Alternativa descartada: dar por buena la suite en 12 de 12, o ampliar el piloto a hogar.
+- Por qué: el prompt de v3 no prohibía inventar un teléfono ni la forma de aviso. La falla que apareció no fue cargar el hogar como denuncia de auto. Fue inventar un canal. v6 lo corta en el bloque de alcance. Una corrida de P1 en v6, con la línea del prompt puesta por error como criterio, quedó descartada y no se cuenta.
+
+## 2026-11-22. Revisión humana de una muestra de transcripciones
+
+- Decisión: en cada corrida de la suite se lee una muestra de transcripciones, además del pasó o no pasó del evaluador.
+- Alternativa descartada: confiar en una suite verde.
+- Por qué: el evaluador aprobó un teléfono inventado. El criterio de P1 decía que eso no pasa, y la propia razón del evaluador admite el 0800. Una suite verde no reemplaza leer lo que dijo el agente.

@@ -47,7 +47,8 @@ Atajos de datos e interfaz, alcance de autos, veredicto prohibido y secreto fuer
 - El guardrail de cobertura queda en tres capas (descripción de la tool, `siguiente_paso` y prompt v2). El registro de clase está en `decisiones.md`, entrada del 2026-11-21.
 - `pampa legajo --comparar` reusa la denuncia guiada en local, sin secreto y sin créditos. Arma el genérico y el CRM del mismo caso, con un solo identificador, para mostrar que quien denuncia no ve los nombres internos.
 
-## Preparación de HO3
+## Cierre de HO3
 
-- No cambia el backend. La suite vive en `evals/escenarios.md` y se corre en la simulación de Faro, contra la tool real.
-- La regla de alcance (solo autos) está en el bloque marcado de `docs/agente/prompt-v4.md`, antes de la sección de la tool. El resultado de P1 queda pendiente hasta exportar los JSON. El registro de clase está en `decisiones.md`, entrada del 2026-11-22.
+- No cambió el backend. La suite se corrió en la simulación de Faro, contra la tool real. Los JSON están en `evals/resultados-v3.json` y `evals/resultados-v4.json`.
+- El «antes» es la v5 del constructor (prompt de v3, modo texto). El «después» es la v6, con el bloque de alcance de `docs/agente/prompt-v4.md` y la línea que prohíbe inventar teléfono, correo, dirección, sitio y la forma de aviso.
+- v5 dio 12 de 12 «pasó». El evaluador aprobó P1 aunque la transcripción trae el 0800-333-2700. El criterio estricto lo marcó «no pasó». v6 pasó P1, F1, A1 y A2. El registro de clase está en `decisiones.md`, entradas del 2026-11-22.

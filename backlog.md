@@ -1,6 +1,6 @@
 # Backlog
 
-HO1 y HO2 están cerrados. Lo que sigue, en orden.
+HO1, HO2 y HO3 están cerrados. Lo que sigue, en orden.
 
 ## HO2. Conversación, guardrails y tool
 
@@ -16,12 +16,9 @@ Cerrado. El servicio está publicado, el agente tiene v1, v2 y v3 en el construc
 
 ## HO3. Evals con conversaciones simuladas
 
-La suite está escrita. Falta correrla en Faro y anotar lo que pasó.
+Cerrado. v5 dio 12 de 12 «pasó». Al leer las transcripciones apareció el teléfono 0800-333-2700 y avisos inventados. v6 lo mitiga. La tabla está en `evals/README.md`.
 
-1. Pegar los doce escenarios de `evals/escenarios.md` en la simulación del constructor, en dos tandas por el límite de 10 cada 10 minutos.
-2. Correr la suite contra v3, mostrar la falla plantada P1 y guardar la razón.
-3. Guardar v4 y volver a correr P1, F1 y A2.
-4. Exportar `evals/resultados-v3.json` y `evals/resultados-v4.json`, y completar la tabla de `evals/README.md`.
+El agente promete contacto del liquidador: en v5 sí («El liquidador analizará tu caso y se comunicará contigo», y en A1 el correo electrónico). Queda mitigado en v6. En las transcripciones contadas de v6 (P1, F1, A1 y A2) no aparece. La P1 descartada tampoco lo promete: remite a los canales habituales. Si vuelve a aparecer, se anota en la próxima lectura.
 
 ## HO4. Demo day
 

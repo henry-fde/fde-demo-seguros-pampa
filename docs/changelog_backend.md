@@ -1,5 +1,7 @@
 # Changelog del backend
 
+- [2026-11-22] [DOCS] Cierre de HO3 con las simulaciones reales: el evaluador dejó pasar un teléfono inventado y v6 lo corta.
+ Archivos modificados: README.md, backlog.md, decisiones.md, evals/README.md, evals/escenarios.md, evals/resultados-v3.json, evals/resultados-v4.json, docs/agente/prompt-v4.md, docs/demo-ho3.md, docs/architecture_decisions.md, docs/changelog_backend.md
 - [2026-11-22] [DOCS] Suite de simulaciones de HO3 y prompt v4 con la regla de alcance. Sin cambios de backend.
  Archivos modificados: README.md, backlog.md, decisiones.md, evals/README.md, evals/escenarios.md, docs/agente/prompt-v4.md, docs/demo-ho3.md, docs/index.md, docs/architecture_decisions.md, docs/changelog_backend.md
 - [2026-11-21] [FEAT] Cierre de HO2: el comando local compara el legajo genérico y el CRM, y el repo queda como lo que pasó en Faro.

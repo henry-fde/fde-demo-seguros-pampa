@@ -8,7 +8,7 @@ La muestra refleja el caso de clase: 2.400 denuncias por mes, 35% completas al p
 
 - HO1, hecho: datos de muestra, slice local, decisiones, plan y guion.
 - HO2, hecho: denuncia guiada desplegada, agente en Faro (v1, v2 y v3) y tool probada. El guardrail de cobertura está en la tool, en `siguiente_paso` y en el prompt v2.
-- HO3, en curso: suite de 12 simulaciones y prompt v4 listos. Falta correrlos en Faro y anotar los resultados.
+- HO3, hecho: suite de 12 simulaciones corrida en Faro. v5 dio 12 de 12 y, al leer las transcripciones, inventó un teléfono. v6 lo corta.
 - HO4, pendiente: desarrollo guiado por la demo y demo day.
 
 ## Instalación
