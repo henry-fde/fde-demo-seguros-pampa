@@ -28,6 +28,7 @@ from pampa.modelos import (
 from pampa.normalizar import leer_fecha_dicha, normalizar_fecha, normalizar_patente
 from pampa.registro import logger_pampa
 from pampa.revisar import revisar_denuncia
+from pampa.senales import calcular_senales
 
 _log = logger_pampa("guiar")
 
@@ -121,8 +122,8 @@ def comparar_legajos(
     base = pedido.model_copy(update={"formato_legajo": "generico"})
     lectura = _leer(base, catalogo, almacen)
     denuncia = _denuncia_sintetica(lectura)
-    generico = _cerrar(lectura, denuncia, catalogo, campos)
-    crm = _cerrar(replace(lectura, formato="crm"), denuncia, catalogo, campos)
+    generico = _cerrar(lectura, denuncia, catalogo, campos, almacen)
+    crm = _cerrar(replace(lectura, formato="crm"), denuncia, catalogo, campos, almacen)
     return generico, crm
 
 
@@ -141,7 +142,7 @@ def _armar(
     almacen: Almacen,
 ) -> ResultadoGuiado:
     lectura = _leer(pedido, catalogo, almacen)
-    return _cerrar(lectura, _denuncia_sintetica(lectura), catalogo, campos)
+    return _cerrar(lectura, _denuncia_sintetica(lectura), catalogo, campos, almacen)
 
 
 def _cerrar(
@@ -149,6 +150,7 @@ def _cerrar(
     denuncia: Denuncia,
     catalogo: Catalogo,
     campos: CamposCrm,
+    almacen: Almacen,
 ) -> ResultadoGuiado:
     revision = revisar_denuncia(denuncia, lectura.poliza, catalogo)
     alertas = [*revision.alertas, *lectura.alertas]
@@ -168,6 +170,11 @@ def _cerrar(
     legajo = None
     if estado == "lista_para_revision" and lectura.poliza is not None:
         legajo = _legajo(lectura, denuncia, lectura.poliza, revision.estado, campos)
+    # DEMO: las señales van fuera del legajo y fuera de los campos del CRM.
+    # Cualquier cambio de ese contrato lo hace el partner. Para rehacerlo en vivo,
+    # no metas estas claves en _legajo.
+    # ponytail: [entregarlas por un canal de revisión cuando Fraude lo pida]
+    senales = calcular_senales(denuncia, lectura.poliza, almacen.listar_denuncias())
     _log.info(
         "denuncia_guiada",
         extra={
@@ -177,6 +184,7 @@ def _cerrar(
                 "faltantes": len(faltantes),
                 "alertas": len(alertas),
                 "con_legajo": legajo is not None,
+                "senales": len(senales),
             }
         },
     )
@@ -185,6 +193,7 @@ def _cerrar(
         faltantes=faltantes,
         alertas=alertas,
         legajo=legajo,
+        senales_para_revision=senales,
         siguiente_paso=SIGUIENTE_PASO,
     )
 

@@ -8,7 +8,7 @@ Este repo es material de clase. Además de la lista blanca de `AGENTS.md`, se ve
 - `decisiones.md`
 - `backlog.md`
 - `docs/plan-sprint.md`
-- `docs/demo-ho1.md`, `docs/demo-ho2.md` y los `docs/demo-hoN.md` de las sesiones que sigan
+- `docs/demo-ho1.md`, `docs/demo-ho2.md` y los `docs/demo-hoN.md` de las sesiones que sigan, incluido `docs/demo-ho4-guion-3min.md`
 - `docs/agente/`: textos que se pegan en el constructor de Faro, y `ejemplo-denuncia.json` para la comparación en clase
 - `docs/transcripciones-ho2/`: lo que dijo el agente en Faro y el imprevisto de Paula
 - `data/README.md`
@@ -52,3 +52,8 @@ Atajos de datos e interfaz, alcance de autos, veredicto prohibido y secreto fuer
 - No cambió el backend. La suite se corrió en la simulación de Faro, contra la tool real. Los JSON están en `evals/resultados-v3.json` y `evals/resultados-v4.json`.
 - El «antes» es la v5 del constructor (prompt de v3, modo texto). El «después» es la v6, con el bloque de alcance de `docs/agente/prompt-v4.md` y la línea que prohíbe inventar teléfono, correo, dirección, sitio y la forma de aviso.
 - v5 dio 12 de 12 «pasó». El evaluador aprobó P1 aunque la transcripción trae el 0800-333-2700. El criterio estricto lo marcó «no pasó». v6 pasó P1, F1, A1 y A2. El registro de clase está en `decisiones.md`, entradas del 2026-11-22.
+
+## HO4
+
+- `senales_para_revision` no entra al legajo ni a `data/campos_crm.yaml`. El estado y `siguiente_paso` no cambian. Los umbrales (60, 7, 15 y 2) son de diseño y están marcados en `src/pampa/senales.py`.
+- `POL-N3W15` se agrega al final del generador, después de consumir la semilla. `denuncias.json` no cambia. El corte sigue en 40 denuncias, 14 y 26. Las pólizas pasan de 30 a 31.

@@ -41,10 +41,10 @@ Cada conversación gasta unos 100 créditos.
 | --- | --- |
 | `docs/agente/prompt-v2.md` y `prompt-v3.md`, entre la marca de apertura y `### FIN DEL BLOQUE DEMO` | El guardrail de cobertura y el pedido de cambiar de instrucciones |
 | `src/pampa/api.py`, línea 129 | El secreto llega en crudo, en `x-faro-tool-secret` si no hay otro nombre |
-| `src/pampa/guiar.py`, línea 59 | La frase de `siguiente_paso`. Siempre una persona |
+| `src/pampa/guiar.py`, línea 60 | La frase de `siguiente_paso`. Siempre una persona |
 | `src/pampa/normalizar.py`, línea 67 | Cómo se lee una fecha dicha en español, sin inventar el año |
-| `src/pampa/guiar.py`, línea 193 | Los siete parámetros son textos planos y obligatorios |
-| `src/pampa/guiar.py`, línea 395 | `formato_legajo`: `generico` o `crm` |
-| `src/pampa/guiar.py`, línea 397 | Los documentos declarados quedan `pendiente_de_carga` |
+| `src/pampa/guiar.py`, línea 202 | Los siete parámetros son textos planos y obligatorios |
+| `src/pampa/guiar.py`, línea 404 | `formato_legajo`: `generico` o `crm` |
+| `src/pampa/guiar.py`, línea 406 | Los documentos declarados quedan `pendiente_de_carga` |
 
 Siguen vigentes las marcas de HO1, porque la tool reusa esa lógica. Están listadas en `docs/demo-ho1.md`: patente, fecha, documento vacío, estado del legajo, log, semilla y recarga del YAML.

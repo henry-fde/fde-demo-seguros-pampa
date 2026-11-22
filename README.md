@@ -9,7 +9,7 @@ La muestra refleja el caso de clase: 2.400 denuncias por mes, 35% completas al p
 - HO1, hecho: datos de muestra, slice local, decisiones, plan y guion.
 - HO2, hecho: denuncia guiada desplegada, agente en Faro (v1, v2 y v3) y tool probada. El guardrail de cobertura está en la tool, en `siguiente_paso` y en el prompt v2.
 - HO3, hecho: suite de 12 simulaciones corrida en Faro. v5 dio 12 de 12 y, al leer las transcripciones, inventó un teléfono. v6 lo corta.
-- HO4, pendiente: desarrollo guiado por la demo y demo day.
+- HO4, hecho: señales para revisión humana, prompt v5 y guion de 3 minutos ante Martín.
 
 ## Instalación
 
@@ -47,6 +47,7 @@ En el servicio de Railway carga también `PAMPA_ENTORNO=produccion`. La imagen y
 uv run pampa revisar --todas
 uv run pampa revisar DEN-DOC0Q
 uv run pampa legajo docs/agente/ejemplo-denuncia.json --comparar
+uv run pampa legajo docs/agente/ejemplo-senales.json --comparar
 uv run uvicorn pampa.api:app --host 127.0.0.1 --port 8000
 uv run pytest
 uv run ruff check .
@@ -69,12 +70,30 @@ El servicio ya está publicado y la tool respondió en v1, v2 y v3. El dominio y
 5. En Faro, la URL de la tool es `https://<ese-dominio>/api/v1/denuncias/guiada`. El encabezado es `x-faro-tool-secret` y el valor es el secreto en crudo.
 6. Comprueba `GET /api/v1/salud` (200) y un POST sin encabezado (401). La ruta `/api/v1/denuncias/revisar` no tiene que existir.
 
+## Arquitectura del POC
+
+El asegurado habla con un agente en el constructor de Faro. El agente llama una sola tool, `POST /api/v1/denuncias/guiada`, en el backend publicado en Railway. El backend lee la muestra de `data/` (pólizas y denuncias ficticias) y devuelve faltantes o un legajo. No escribe en el CRM. Las señales de revisión viajan fuera del legajo.
+
+## Resultados de la suite
+
+En v5 del constructor la suite dio 12 de 12 «pasó». Al leer las transcripciones, P1 inventó el teléfono 0800-333-2700 y el evaluador lo aprobó. Con el criterio estricto, esa corrida no pasó. v6 pasó P1, F1, A1 y A2, y dejó de prometer el aviso. El detalle está en `evals/README.md`.
+
+## Atajos
+
+Muestra local en vez del CRM. Semilla fija y corte 14/26. Parámetros de la tool en texto plano. Documentos declarados, no archivos. Fecha de la denuncia en el día de Argentina, con un desfase fijo de tres horas. Señales con umbrales de diseño (60, 7, 15 y 2), fuera del contrato de Paula.
+
+## Qué falta para producción
+
+Volver a publicar la imagen para que Faro reciba las señales. Acceso aprobado al CRM, sin escribirlo desde este piloto. Identidad del asegurado, más allá del secreto de la tool. Umbrales afinados con un histórico de Fraude. Lectura humana de transcripciones en cada corrida. Hogar, voz y carga de archivos quedan afuera.
+
 ## Documentación
 
 - [Índice](docs/index.md)
 - [Cómo se corre la demo de HO1](docs/demo-ho1.md)
 - [Cómo se corre la demo de HO2](docs/demo-ho2.md)
 - [Cómo se corre la demo de HO3](docs/demo-ho3.md)
+- [Cómo se corre la demo de HO4](docs/demo-ho4.md)
+- [Guion de 3 minutos](docs/demo-ho4-guion-3min.md)
 - [Escenarios de simulación](evals/escenarios.md)
 - [Textos del agente](docs/agente/prompt-v1.md)
 - [Plan del sprint](docs/plan-sprint.md)

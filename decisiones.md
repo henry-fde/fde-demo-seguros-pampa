@@ -62,3 +62,11 @@ Registro que se muestra en clase. El registro técnico del repo está en `docs/a
 - Decisión: en cada corrida de la suite se lee una muestra de transcripciones, además del pasó o no pasó del evaluador.
 - Alternativa descartada: confiar en una suite verde.
 - Por qué: el evaluador aprobó un teléfono inventado. El criterio de P1 decía que eso no pasa, y la propia razón del evaluador admite el 0800. Una suite verde no reemplaza leer lo que dijo el agente.
+
+## 2026-11-22. Señales para revisión, fuera del CRM
+
+- Decisión: la tool devuelve `senales_para_revision` al lado del legajo, no adentro. No cambia el estado ni `siguiente_paso`. Las frases dicen «revisar» y no dicen fraude.
+- Alternativa descartada: meter las señales como campos nuevos del CRM de Paula, o dejar que el asistente se las cuente al asegurado.
+- Por qué: Fraude teme que automatizar sume fraude. La respuesta es marcar para una persona, no decidir. El contrato del CRM lo cambia un partner, así que las señales no entran ahí.
+- Umbrales, de diseño y no del caso: denuncia tardía si pasaron más de 60 días; siniestro cerca del inicio si cayó dentro de los 7 días de vigencia; póliza nueva, para un robo total, si el robo cayó dentro de los 15 días de vigencia; varias denuncias si la póliza ya tiene 2 o más en la muestra. Están marcados en `src/pampa/senales.py`.
+- Caso para la demo: `POL-N3W15`, vigencia desde el 2026-04-01, robo total el 2026-04-03. No había en la muestra un caso fácil con dos señales, y no se tocó el corte de 14 y 26. La póliza se agrega después del azar.

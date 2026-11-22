@@ -71,6 +71,7 @@ C4Component
         Component(cli, "CLI", "argparse", "Comandos datos, revisar y legajo")
         Component(http, "API HTTP", "FastAPI", "Rutas, secreto y errores")
         Component(guiada, "Denuncia guiada", "Python", "Legajo desde lo que dijo el chat")
+        Component(senales, "Señales", "Python", "Marca qué debe mirar una persona")
         Component(nucleo, "Revisión", "Python", "Faltantes y alertas")
         Component(norm, "Normalización", "Python", "Patentes y fechas")
         Component(cat, "Catálogo", "YAML", "Documentos por tipo y campos CRM")
@@ -83,6 +84,7 @@ C4Component
     Rel(http, guiada, "POST guiada")
     Rel(http, nucleo, "POST revisar, solo local")
     Rel(guiada, nucleo, "Reusa la pre-validación")
+    Rel(guiada, senales, "Pide señales, fuera del legajo")
     Rel(guiada, cat, "Lee campos y requisitos")
     Rel(guiada, datos, "Busca la póliza")
     Rel(nucleo, norm, "Normaliza")
@@ -97,6 +99,7 @@ C4Component
 | CLI | Entrada de terminal, revisión local y comparación de legajos sin secreto |
 | API HTTP | Secreto, límite de pedidos, errores y las rutas publicadas |
 | Denuncia guiada | Traduce el chat a una revisión y, si no falta nada, arma el legajo |
+| Señales | Arma `senales_para_revision` con la muestra. No cambia el estado ni el CRM |
 | Revisión | Calcula faltantes y alertas. El estado interno es `completa` o `incompleta` |
 | Normalización | Unifica patentes y fechas antes de comparar |
 | Catálogo | Requisitos por tipo y nombres internos del CRM |

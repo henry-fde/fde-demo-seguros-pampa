@@ -4,6 +4,8 @@ Suite de doce simulaciones corrida en el constructor de Faro, contra la tool rea
 
 El «antes» es la v5 del constructor (prompt de v3, modo texto). El «después» es la v6 (prompt de `docs/agente/prompt-v4.md`). El mapa de versiones está en `docs/demo-ho3.md`.
 
+F5, en `escenarios.md`, es el caso de la demo de HO4. No entró en estas corridas y no tiene resultado.
+
 Los JSON están en `evals/resultados-v3.json` (primeras corridas, 13) y `evals/resultados-v4.json` (todas las corridas, 19, acumuladas). La revisión local de HO1 sigue en `src/pampa` y `tests/`. Esta carpeta no la reemplaza.
 
 | Escenario | Tipo | Criterio | v5 | v6 | Acción tomada |

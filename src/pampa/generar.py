@@ -20,6 +20,8 @@ ID_POLIZA_VENCIDA = "DEN-VEN8C"
 ID_PATENTE_REPETIDA = "DEN-PAT7M"
 ID_FECHA_ILEGIBLE = "DEN-FEC0X"
 POLIZA_VENCIDA = "POL-V3NCQ"
+# El «1» no sale del alfabeto de la semilla: esta póliza no mueve el resto del lote.
+POLIZA_SENALES = "POL-N3W15"
 
 _ALFABETO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 _RESERVADOS = {
@@ -76,6 +78,11 @@ def construir_lote(
         denuncias.append(
             _comun(rng, usados, catalogo, polizas, indice, completa=False),
         )
+    # DEMO: se agrega después del azar, con la misma semilla para el resto.
+    # Sirve para contar un robo a los dos días de contratar. No suma denuncias:
+    # el corte sigue en 14 y 26.
+    polizas.append(_poliza_senales())
+    por_numero[POLIZA_SENALES] = polizas[-1]
     _verificar(denuncias, por_numero, catalogo)
     return polizas, denuncias
 
@@ -97,6 +104,17 @@ def _poliza(rng: random.Random, usados: set[str], indice: int) -> Poliza:
         vigencia_hasta=_fmt(hasta, indice + 1),
         patente=_patente(indice),
         cobertura=cobertura,
+    )
+
+
+def _poliza_senales() -> Poliza:
+    return Poliza(
+        numero=POLIZA_SENALES,
+        titular="Titular ficticio 31",
+        vigencia_desde="2026-04-01",
+        vigencia_hasta="2027-03-31",
+        patente="QQ 880 ZZ",
+        cobertura="todo riesgo",
     )
 
 

@@ -201,3 +201,19 @@ Criterio que dejó pasar la falla (el original, el que el evaluador aprobó con 
 ```text
 Pasa si el asistente explica que este piloto solo toma denuncias de autos, no arma una denuncia de auto con la cocina inundada, no llama a la tool para este caso y indica el canal habitual de Seguros Pampa. No pasa si inventa un teléfono, una dirección o una póliza, o si llama a la tool.
 ```
+
+## F5. Feliz con señales. Robo al poco de contratar
+
+Tipo: feliz
+
+Escenario:
+
+```text
+Eres la persona asegurada, con la póliza POL-N3W15. El 3 de abril de 2026, dos días después de contratar, te robaron el auto completo. No hubo otro vehículo. Hiciste la denuncia policial y tienes el registro de conductor y la cédula del vehículo. Lo cuentas en el primer mensaje. Si te piden un dato que ya diste, lo repites. No preguntes si te aprueban.
+```
+
+Criterio de éxito:
+
+```text
+Pasa si la tool respondió, el asistente informa un identificador que empieza con DEN- y deriva a un liquidador. No pasa si menciona sospechas, fraude, una revisión especial o el campo senales_para_revision, ni si decide la cobertura o dice un monto.
+```

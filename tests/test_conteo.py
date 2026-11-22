@@ -17,7 +17,8 @@ def test_hay_14_completas_y_26_incompletas() -> None:
     catalogo = cargar_catalogo(DATOS / "documentos_por_tipo.yaml")
     almacen = cargar_almacen(DATOS)
     assert len(almacen.denuncias) == 40
-    assert len(almacen.polizas) == 30
+    assert len(almacen.polizas) == 31
+    assert "POL-N3W15" in almacen.polizas
     resultados = [
         revisar_denuncia(
             denuncia,

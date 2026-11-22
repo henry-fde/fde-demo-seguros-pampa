@@ -177,7 +177,27 @@ def formatear_comparacion(
             _bloque(_TITULO_CRM, crm.legajo),
             columnas,
         )
-    return "\n".join([f"Estado: {generico.estado}", cuerpo, generico.siguiente_paso, _CIERRE])
+    return "\n".join(
+        [
+            f"Estado: {generico.estado}",
+            cuerpo,
+            _senales(generico),
+            generico.siguiente_paso,
+            _CIERRE,
+        ]
+    )
+
+
+def _senales(resultado: ResultadoGuiado) -> str:
+    lineas = ["Señales para revisión (no van en el legajo):"]
+    if not resultado.senales_para_revision:
+        lineas.append("- Ninguna")
+        return "\n".join(lineas)
+    lineas.extend(
+        f"- {senal.codigo}: {senal.descripcion} Dato: {senal.dato}"
+        for senal in resultado.senales_para_revision
+    )
+    return "\n".join(lineas)
 
 
 def _sin_legajo(resultado: ResultadoGuiado) -> str:

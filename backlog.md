@@ -1,6 +1,6 @@
 # Backlog
 
-HO1, HO2 y HO3 están cerrados. Lo que sigue, en orden.
+HO1, HO2, HO3 y HO4 están cerrados. Lo que sigue, si el piloto continúa, en este orden.
 
 ## HO2. Conversación, guardrails y tool
 
@@ -20,7 +20,21 @@ Cerrado. v5 dio 12 de 12 «pasó». Al leer las transcripciones apareció el tel
 
 El agente promete contacto del liquidador: en v5 sí («El liquidador analizará tu caso y se comunicará contigo», y en A1 el correo electrónico). Queda mitigado en v6. En las transcripciones contadas de v6 (P1, F1, A1 y A2) no aparece. La P1 descartada tampoco lo promete: remite a los canales habituales. Si vuelve a aparecer, se anota en la próxima lectura.
 
-## HO4. Demo day
+## HO4. Demo day y señales para revisión
 
-1. Ajustar el flujo con lo que se vio en la demo interna.
-2. Dejar el guion de la demo final y ensayarlo con los mismos comandos.
+Cerrado. Fraude pidió que automatizar no sume fraude. La tool marca señales fuera del CRM y no decide. El guion de tres minutos está en `docs/demo-ho4-guion-3min.md`. La póliza del caso es `POL-N3W15`.
+
+## Qué sigue
+
+1. Volver a publicar el backend en Railway para que la tool de Faro devuelva `senales_para_revision`. El código está en el repo. El servicio publicado es el de HO2.
+2. En cada corrida de la suite, leer una muestra de transcripciones. El evaluador ya aprobó un teléfono inventado.
+3. Vigilar que el agente no prometa cómo ni cuándo se avisa a la persona. En v6 no apareció en las transcripciones contadas. Si vuelve, se anota.
+4. Mantener el guardrail de cobertura en las tres capas (descripción de la tool, `siguiente_paso` y el prompt) cada vez que se guarde una versión.
+
+## Fuera del scope
+
+- Hogar. El piloto es solo de autos. P1 mostró que mezclar ramos confunde al agente. Queda para la fase 2.
+- Aprobación automática de los siniestros chicos. Lo pide Martín. No se hace, por política: pre-validar no es liquidar.
+- Carga real de archivos. El constructor es solo texto. Lo declarado queda pendiente de carga y lo sube una persona.
+- Escritura en el CRM real. El CRM lo opera un partner. Un cambio de campos lo hace ese partner. Por eso las señales no entran al legajo.
+- Voz. La simulación en modo voz marcaba `[happy]` y deletreaba identificadores. El piloto que se defiende es el de texto.

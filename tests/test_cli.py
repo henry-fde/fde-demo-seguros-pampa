@@ -62,6 +62,18 @@ def test_legajo_compara_el_ejemplo(capsys: pytest.CaptureFixture[str]) -> None:
         assert palabra not in salida.lower()
 
 
+def test_legajo_muestra_senales_fuera_del_crm(capsys: pytest.CaptureFixture[str]) -> None:
+    ruta = RAIZ / "docs" / "agente" / "ejemplo-senales.json"
+    assert ejecutar(["legajo", str(ruta), "--comparar"]) == 0
+    salida = capsys.readouterr().out
+    assert "Estado: lista_para_revision" in salida
+    assert "POL_ID: POL-N3W15" in salida
+    assert "robo_total_poliza_nueva" in salida
+    assert "siniestro_cerca_del_inicio" in salida
+    assert "Señales para revisión" in salida
+    assert "fraude" not in salida.lower()
+
+
 def test_legajo_sin_comparar(capsys: pytest.CaptureFixture[str]) -> None:
     assert ejecutar(["legajo", str(_EJEMPLO)]) == 2
     assert "Agrega --comparar" in capsys.readouterr().out

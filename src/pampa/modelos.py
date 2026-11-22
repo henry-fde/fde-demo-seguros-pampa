@@ -172,6 +172,16 @@ class Salud(BaseModel):
     estado: Literal["ok"]
 
 
+class SenalRevision(BaseModel):
+    """Señal para una persona. No es un veredicto ni entra al CRM."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    codigo: str
+    descripcion: str
+    dato: str
+
+
 class ResultadoGuiado(BaseModel):
     """Pre-validación conversacional. No es un veredicto de cobertura."""
 
@@ -181,4 +191,5 @@ class ResultadoGuiado(BaseModel):
     faltantes: list[FaltanteGuiado]
     alertas: list[Alerta]
     legajo: dict[str, ValorLegajo] | None = None
+    senales_para_revision: list[SenalRevision] = Field(default_factory=list)
     siguiente_paso: str
