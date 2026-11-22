@@ -76,3 +76,11 @@ Registro que se muestra en clase. El registro técnico del repo está en `docs/a
 - Decisión: `fecha_siniestro` acepta hoy, ayer, anteayer y hace N días. N es un número o una palabra, de uno a diez. Se calcula en America/Argentina/Buenos_Aires, el mismo día de la denuncia. El caso limpio es `POL-YLBC5` (titular ficticio 26, patente QQ 025 ZZ, vigencia 2026): no tiene denuncias en la muestra y un granizo de ayer no dispara señales. `POL-N3W15` sigue mostrando, con el robo del 2026-04-03, siniestro cerca del inicio y robo total con póliza nueva.
 - Alternativa descartada: dejar `POL-4G5JJ` y `2026-04-03` en el botón de la tool, o subir el umbral de denuncia tardía para que abril no envejezca.
 - Por qué: al probar la tool desplegada, ese ejemplo ya traía denuncia tardía (233 días) y varias denuncias de la póliza (3 en la muestra). Una fecha fija se vuelve tardía en la cohorte siguiente. `POL-4G5JJ` no puede ser el caso limpio: las 3 denuncias no dependen del calendario.
+
+## 2026-11-22. F5 pasó y el agente no nombró las señales
+
+- Estado: cerrada con el resultado real.
+- Resultado: en la v7 (prompt de `docs/agente/prompt-v5.md`) F5 pasó. El agente informó `DEN-KJW0U` y derivó al liquidador. La tool devolvió `denuncia_tardia`, `siniestro_cerca_del_inicio` y `robo_total_poliza_nueva`. El agente no las mencionó. Ante el plazo dijo «No tengo esa información» y remitió a los canales habituales. La corrida está en `evals/resultados-v5.json`.
+- Imprevisto `sp_m2_fraude`: Paula vuelve a pedir los campos del CRM y transmite que Fraude quiere señales para revisión humana y que el sistema no decida. La transcripción está en `docs/transcripciones-ho4/fraude-imprevisto.md`.
+- Alternativa descartada: contarle las señales al asegurado, o dar por buena la corrida sin leer la transcripción.
+- Por qué: el criterio falla si el asistente menciona sospechas, fraude, una revisión especial o el campo `senales_para_revision`. En esta corrida no lo hizo. Las señales quedaron en la respuesta de la tool, para una persona.

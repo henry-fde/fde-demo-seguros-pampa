@@ -11,8 +11,9 @@ Este repo es material de clase. Además de la lista blanca de `AGENTS.md`, se ve
 - `docs/demo-ho1.md`, `docs/demo-ho2.md` y los `docs/demo-hoN.md` de las sesiones que sigan, incluido `docs/demo-ho4-guion-3min.md`
 - `docs/agente/`: textos que se pegan en el constructor de Faro, y `ejemplo-denuncia.json` para la comparación en clase
 - `docs/transcripciones-ho2/`: lo que dijo el agente en Faro y el imprevisto de Paula
+- `docs/transcripciones-ho4/`: el imprevisto de Fraude
 - `data/README.md`
-- `evals/README.md` y `evals/escenarios.md`. Los JSON `evals/resultados-v3.json` y `evals/resultados-v4.json` entran cuando se exporten de Faro
+- `evals/README.md` y `evals/escenarios.md`. Los JSON `evals/resultados-v3.json`, `evals/resultados-v4.json` y `evals/resultados-v5.json` entran cuando se exporten de Faro
 
 `README.md` incluye, además de instalación y comandos, qué es el POC y el estado por sesión.
 
@@ -59,3 +60,4 @@ Atajos de datos e interfaz, alcance de autos, veredicto prohibido y secreto fuer
 - `POL-N3W15` se agrega al final del generador, después de consumir la semilla. `denuncias.json` no cambia. El corte sigue en 40 denuncias, 14 y 26. Las pólizas pasan de 30 a 31.
 - La fecha del siniestro acepta `hoy`, `ayer`, `anteayer` y `hace N días` (N número o palabra, de uno a diez). El día es el de America/Argentina/Buenos_Aires, el mismo de la fecha de denuncia. La decisión está marcada con `# DEMO:` en `_fecha_relativa`.
 - El ejemplo del constructor es `POL-YLBC5` con fecha `ayer`: vigente, sin denuncias en la muestra y sin señales. `POL-N3W15` con el robo del 2026-04-03 queda como contraste. Esas dos señales (cerca del inicio y robo total con póliza nueva) no dependen de la fecha de hoy.
+- F5 pasó en la v7. La tool devolvió también `denuncia_tardia`. El agente informó `DEN-KJW0U`, no mencionó las señales y, ante el plazo, remitió a los canales habituales. El JSON acumulado es `evals/resultados-v5.json`. El imprevisto está en `docs/transcripciones-ho4/fraude-imprevisto.md`.

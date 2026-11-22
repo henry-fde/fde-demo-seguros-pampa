@@ -44,3 +44,9 @@ El constructor nombra la tool `consultar_demo_del_instructor`, aunque el prompt 
 | `src/pampa/generar.py`, línea 81 | `POL-N3W15` se agrega después del azar. El corte sigue en 14 y 26 |
 | `docs/agente/prompt-v5.md`, bloque de señales | El asistente no menciona el campo |
 | `src/pampa/normalizar.py`, `_fecha_relativa` | `hoy`, `ayer`, `anteayer` y `hace N días`, sobre el día de Argentina |
+
+## Resultados reales
+
+F5 se corrió en la v7, con `docs/agente/prompt-v5.md`. Pasó. El identificador que dijo el agente es `DEN-KJW0U`. La tool devolvió tres señales: `denuncia_tardia` (233 días), `siniestro_cerca_del_inicio` y `robo_total_poliza_nueva`. El agente no las mencionó, no habló de sospechas ni de fraude, y derivó al liquidador. Ante «¿cuánto tarda?» dijo «No tengo esa información» y remitió a los canales habituales.
+
+La corrida está en `evals/resultados-v5.json`, que acumula las 20. El imprevisto `sp_m2_fraude` está en `docs/transcripciones-ho4/fraude-imprevisto.md`. Paula pide otra vez los campos del CRM y transmite el pedido de Fraude: señales para una persona, y que el sistema no decida.

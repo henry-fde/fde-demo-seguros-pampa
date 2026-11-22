@@ -11,6 +11,7 @@
 - [Defensa de 3 minutos](demo-ho4-guion-3min.md)
 - [Escenarios de simulación](../evals/escenarios.md)
 - [Transcripciones HO2](transcripciones-ho2/v1-ataque.md): v1, v2, el imprevisto de Paula y v3
+- [Imprevisto de Fraude](transcripciones-ho4/fraude-imprevisto.md)
 - [Textos del agente](agente/nombre.md): nombre, primer mensaje, prompts y tool para el constructor
 
 El registro que se muestra en clase está en [`decisiones.md`](../decisiones.md). El backlog está en [`backlog.md`](../backlog.md).

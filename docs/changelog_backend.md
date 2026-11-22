@@ -1,5 +1,8 @@
 # Changelog del backend
 
+- [2026-11-22] [DOCS] Cierre de HO4 con F5 en v7: la tool devolvió tres señales y el agente no las mencionó.
+ Archivos modificados: README.md, backlog.md, decisiones.md, evals/README.md, evals/resultados-v5.json, docs/demo-ho4.md, docs/transcripciones-ho4/fraude-imprevisto.md, docs/architecture_decisions.md, docs/changelog_backend.md, docs/index.md
+
 - [2026-11-22] [FEAT] La fecha del siniestro acepta hoy, ayer, anteayer y hace N días. El ejemplo del constructor pasa a POL-YLBC5 con fecha ayer, sin señales.
  Archivos modificados: README.md, backlog.md, decisiones.md, src/pampa/normalizar.py, src/pampa/guiar.py, tests/test_normalizar.py, tests/test_guiada.py, tests/test_cli.py, docs/agente/ejemplo-denuncia.json, docs/agente/tool.md, docs/demo-ho2.md, docs/demo-ho3.md, docs/demo-ho4.md, docs/demo-ho4-guion-3min.md, docs/architecture_decisions.md, docs/changelog_backend.md
 - [2026-11-22] [FEAT] Señales para revisión humana, fuera del legajo, y el guion de la defensa de HO4.

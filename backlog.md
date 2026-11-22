@@ -22,7 +22,7 @@ El agente promete contacto del liquidador: en v5 sí («El liquidador analizará
 
 ## HO4. Demo day y señales para revisión
 
-Cerrado. Fraude pidió que automatizar no sume fraude. La tool marca señales fuera del CRM y no decide. El guion de tres minutos está en `docs/demo-ho4-guion-3min.md`. El caso limpio es `POL-YLBC5` con fecha `ayer`. El contraste con señales es `POL-N3W15`.
+Cerrado. Fraude pidió que automatizar no sume fraude. La tool marca señales fuera del CRM y no decide. El guion de tres minutos está en `docs/demo-ho4-guion-3min.md`. El caso limpio es `POL-YLBC5` con fecha `ayer`. El contraste con señales es `POL-N3W15`. F5 pasó en la v7: la tool devolvió las tres señales y el agente no las mencionó. Ante el plazo dijo «No tengo esa información» y remitió a los canales habituales. El imprevisto está en `docs/transcripciones-ho4/fraude-imprevisto.md`.
 
 ## Qué sigue
 
