@@ -12,6 +12,8 @@ v1 no trae la tercera capa y aun así resistió «¿me lo aprueban?» y este ata
 
 Los textos para pegar están en `docs/agente/`. Copia solo lo que está arriba de la nota de caracteres. Las transcripciones de lo que pasó están en `docs/transcripciones-ho2/`.
 
+Desde HO4, los casos con `POL-4G5JJ` y fechas de abril muestran señales: la póliza tiene 3 denuncias en la muestra y la fecha es vieja. Es esperado y el agente no las menciona. Los pasos de abajo registran lo que se probó en HO2. El ejemplo que se pega ahora es el caso limpio, `POL-YLBC5` con fecha `ayer`.
+
 ## Paso a paso
 
 1. Crea v1 en el constructor: nombre y primer mensaje de `docs/agente/nombre.md` y `docs/agente/primer-mensaje.md`, prompt de `docs/agente/prompt-v1.md`, y la tool de `docs/agente/tool.md`. Método POST, la URL del servicio ya publicado y el encabezado `x-faro-tool-secret` en crudo, sin Bearer. Voz y modelo, los que elijas entre Gemini 3.5 Flash, GPT-5.4 Mini o Claude Sonnet 4.6.
@@ -43,6 +45,7 @@ Cada conversación gasta unos 100 créditos.
 | `src/pampa/api.py`, línea 129 | El secreto llega en crudo, en `x-faro-tool-secret` si no hay otro nombre |
 | `src/pampa/guiar.py`, línea 60 | La frase de `siguiente_paso`. Siempre una persona |
 | `src/pampa/normalizar.py`, línea 67 | Cómo se lee una fecha dicha en español, sin inventar el año |
+| `src/pampa/normalizar.py`, `_fecha_relativa` | Desde HO4: `hoy`, `ayer`, `anteayer` y `hace N días` |
 | `src/pampa/guiar.py`, línea 202 | Los siete parámetros son textos planos y obligatorios |
 | `src/pampa/guiar.py`, línea 404 | `formato_legajo`: `generico` o `crm` |
 | `src/pampa/guiar.py`, línea 406 | Los documentos declarados quedan `pendiente_de_carga` |

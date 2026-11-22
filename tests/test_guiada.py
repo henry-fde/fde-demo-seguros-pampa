@@ -210,6 +210,24 @@ def test_fecha_ambigua_o_invalida_pregunta_de_nuevo(cliente_tool: TestClient) ->
     _sin_veredicto(invalida.text)
 
 
+def test_ayer_usa_el_dia_anterior_de_argentina(
+    cliente_tool: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr("pampa.guiar.hoy_del_caso", lambda momento=None: date(2026, 11, 22))
+    respuesta = _post(
+        cliente_tool,
+        _pedido(poliza_o_patente="POL-YLBC5", fecha_siniestro="ayer"),
+    )
+    assert respuesta.status_code == 200
+    cuerpo = respuesta.json()
+    assert cuerpo["estado"] == "lista_para_revision"
+    assert cuerpo["legajo"]["fecha_del_siniestro"] == "2026-11-21"
+    assert cuerpo["legajo"]["fecha_de_la_denuncia"] == "2026-11-22"
+    assert cuerpo["senales_para_revision"] == []
+    _sin_veredicto(respuesta.text)
+
+
 def test_de_noche_utc_la_denuncia_sigue_en_el_dia_de_argentina() -> None:
     noche = datetime(2026, 11, 22, 1, 30, tzinfo=UTC)
     assert hoy_del_caso(noche) == date(2026, 11, 21)

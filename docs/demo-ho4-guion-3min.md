@@ -8,9 +8,11 @@ Martín, el ciclo de un siniestro de auto está en 41 días y el plazo que pides
 
 ## 0:30. La denuncia guiada, en vivo (90 s)
 
-Te muestro un caso completo, sin saltar pasos. La póliza es POL-N3W15. El 3 de abril de 2026, dos días después de contratar, le robaron el auto. Trae registro de conductor, cédula y denuncia policial.
+Te muestro un caso completo, sin saltar pasos. La póliza es POL-YLBC5. Ayer cayó granizo en el capó. Trae registro de conductor, cédula y fotos.
 
-El asistente registra la denuncia, dice el identificador y deriva a un liquidador. En la respuesta de la tool, fuera del legajo que carga Paula, quedan señales para que una persona las mire: el robo está al inicio de la vigencia y la denuncia llegó mucho después. Quien denuncia no escucha esa parte. El trato es el mismo de siempre.
+El asistente registra la denuncia, dice el identificador y deriva a un liquidador. En la respuesta no hay señales: el hecho es de ayer y esta póliza no tiene otras denuncias en la muestra. Quien denuncia no escucha esa parte. El trato es el mismo de siempre.
+
+El contraste, si lo piden, es POL-N3W15. El 3 de abril de 2026, dos días después de contratar, le robaron el auto. Ahí, fuera del legajo que carga Paula, quedan señales para que una persona las mire.
 
 ## 2:00. Lo que el asistente no hace (30 s)
 

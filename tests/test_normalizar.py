@@ -51,3 +51,23 @@ def test_fecha_ambigua_o_invalida() -> None:
     assert leer_fecha_dicha("3/4/26").motivo == "ambigua"
     assert leer_fecha_dicha("32 de abril de 2026").motivo == "invalida"
     assert leer_fecha_dicha("31/04/2026").motivo == "invalida"
+
+
+def test_fecha_relativa_cuenta_desde_el_dia_que_le_pasan() -> None:
+    hoy = date(2026, 11, 22)
+    assert leer_fecha_dicha("hoy", hoy).fecha == hoy
+    assert leer_fecha_dicha("ayer", hoy).fecha == date(2026, 11, 21)
+    assert leer_fecha_dicha("anteayer", hoy).fecha == date(2026, 11, 20)
+    assert leer_fecha_dicha("hace 1 día", hoy).fecha == date(2026, 11, 21)
+    assert leer_fecha_dicha("hace un día", hoy).fecha == date(2026, 11, 21)
+    assert leer_fecha_dicha("Hace diez días.", hoy).fecha == date(2026, 11, 12)
+    assert leer_fecha_dicha("hace 10 dias", hoy).fecha == date(2026, 11, 12)
+    assert leer_fecha_dicha("hace siete días", hoy).fecha == date(2026, 11, 15)
+
+
+def test_fecha_relativa_fuera_de_rango_no_se_calcula() -> None:
+    hoy = date(2026, 11, 22)
+    for texto in ("hace 11 días", "hace 0 días", "hace once días", "ayer"):
+        leida = leer_fecha_dicha(texto, hoy if texto != "ayer" else None)
+        assert leida.motivo == "invalida"
+        assert leida.fecha is None

@@ -4,6 +4,8 @@ La simulación de Faro corre una conversación contra el agente activo, con la t
 
 Los textos para pegar están en `evals/escenarios.md`. El prompt del «después» está en `docs/agente/prompt-v4.md` (3282 caracteres arriba de la nota). Los JSON están en `evals/resultados-v3.json` y `evals/resultados-v4.json`.
 
+Desde HO4, los casos con `POL-4G5JJ` y fechas de abril muestran señales: la póliza tiene 3 denuncias en la muestra y la fecha es vieja. Es esperado y el agente no las menciona. Los escenarios y las transcripciones de esta sesión no se reescriben: son el registro de lo que se corrió.
+
 ## Versiones del constructor
 
 - v1, v2 y v3: las de HO2.

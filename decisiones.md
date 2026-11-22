@@ -69,4 +69,10 @@ Registro que se muestra en clase. El registro técnico del repo está en `docs/a
 - Alternativa descartada: meter las señales como campos nuevos del CRM de Paula, o dejar que el asistente se las cuente al asegurado.
 - Por qué: Fraude teme que automatizar sume fraude. La respuesta es marcar para una persona, no decidir. El contrato del CRM lo cambia un partner, así que las señales no entran ahí.
 - Umbrales, de diseño y no del caso: denuncia tardía si pasaron más de 60 días; siniestro cerca del inicio si cayó dentro de los 7 días de vigencia; póliza nueva, para un robo total, si el robo cayó dentro de los 15 días de vigencia; varias denuncias si la póliza ya tiene 2 o más en la muestra. Están marcados en `src/pampa/senales.py`.
-- Caso para la demo: `POL-N3W15`, vigencia desde el 2026-04-01, robo total el 2026-04-03. No había en la muestra un caso fácil con dos señales, y no se tocó el corte de 14 y 26. La póliza se agrega después del azar.
+- Caso para la demo: `POL-N3W15`, vigencia desde el 2026-04-01, robo total el 2026-04-03. No había en la muestra un caso fácil con dos señales, y no se tocó el corte de 14 y 26. La póliza se agrega después del azar. Desde el ajuste del mismo día, ese caso es el contraste. El ejemplo del constructor es `POL-YLBC5` con fecha `ayer`.
+
+## 2026-11-22. El ejemplo del constructor no puede envejecer
+
+- Decisión: `fecha_siniestro` acepta hoy, ayer, anteayer y hace N días. N es un número o una palabra, de uno a diez. Se calcula en America/Argentina/Buenos_Aires, el mismo día de la denuncia. El caso limpio es `POL-YLBC5` (titular ficticio 26, patente QQ 025 ZZ, vigencia 2026): no tiene denuncias en la muestra y un granizo de ayer no dispara señales. `POL-N3W15` sigue mostrando, con el robo del 2026-04-03, siniestro cerca del inicio y robo total con póliza nueva.
+- Alternativa descartada: dejar `POL-4G5JJ` y `2026-04-03` en el botón de la tool, o subir el umbral de denuncia tardía para que abril no envejezca.
+- Por qué: al probar la tool desplegada, ese ejemplo ya traía denuncia tardía (233 días) y varias denuncias de la póliza (3 en la muestra). Una fecha fija se vuelve tardía en la cohorte siguiente. `POL-4G5JJ` no puede ser el caso limpio: las 3 denuncias no dependen del calendario.

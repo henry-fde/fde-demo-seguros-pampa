@@ -1,5 +1,7 @@
 # Changelog del backend
 
+- [2026-11-22] [FEAT] La fecha del siniestro acepta hoy, ayer, anteayer y hace N días. El ejemplo del constructor pasa a POL-YLBC5 con fecha ayer, sin señales.
+ Archivos modificados: README.md, backlog.md, decisiones.md, src/pampa/normalizar.py, src/pampa/guiar.py, tests/test_normalizar.py, tests/test_guiada.py, tests/test_cli.py, docs/agente/ejemplo-denuncia.json, docs/agente/tool.md, docs/demo-ho2.md, docs/demo-ho3.md, docs/demo-ho4.md, docs/demo-ho4-guion-3min.md, docs/architecture_decisions.md, docs/changelog_backend.md
 - [2026-11-22] [FEAT] Señales para revisión humana, fuera del legajo, y el guion de la defensa de HO4.
  Archivos modificados: README.md, backlog.md, decisiones.md, data/README.md, data/polizas.csv, src/pampa/modelos.py, src/pampa/senales.py, src/pampa/guiar.py, src/pampa/generar.py, src/pampa/cli.py, tests/test_senales.py, tests/test_conteo.py, tests/test_cli.py, docs/agente/prompt-v5.md, docs/agente/ejemplo-senales.json, docs/demo-ho4.md, docs/demo-ho4-guion-3min.md, docs/demo-ho2.md, evals/escenarios.md, docs/architecture_c4.md, docs/architecture_decisions.md, docs/changelog_backend.md, docs/index.md
 - [2026-11-22] [DOCS] Cierre de HO3 con las simulaciones reales: el evaluador dejó pasar un teléfono inventado y v6 lo corta.

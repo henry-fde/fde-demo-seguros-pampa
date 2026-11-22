@@ -234,7 +234,7 @@ def hoy_del_caso(momento: datetime | None = None) -> date:
 def _fecha_siniestro(valor: str) -> tuple[str, str]:
     if _ausente(valor):
         return "sin-fecha", "ausente"
-    leida = leer_fecha_dicha(valor)
+    leida = leer_fecha_dicha(valor, hoy_del_caso())
     if leida.motivo == "ok" and leida.fecha is not None:
         return leida.fecha.isoformat(), "ok"
     return "sin-fecha", leida.motivo

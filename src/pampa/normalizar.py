@@ -3,7 +3,7 @@
 import re
 import unicodedata
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Literal
 
 
@@ -69,10 +69,13 @@ _MESES = {
 # Si falta el año, no se inventa. Si no hay una sola lectura, se pregunta.
 # Para rehacerlo en vivo, cambia leer_fecha_dicha.
 # ponytail: [unificar con normalizar_fecha cuando la muestra también traiga frases]
-def leer_fecha_dicha(valor: str) -> FechaDicha:
+def leer_fecha_dicha(valor: str, hoy: date | None = None) -> FechaDicha:
     texto = _plegar_fecha(valor)
     if texto.startswith("el "):
         texto = texto[3:]
+    relativa = _fecha_relativa(texto, hoy)
+    if relativa is not None:
+        return relativa
     frase = _fecha_en_palabras(texto)
     if frase is not None:
         return frase
@@ -80,6 +83,49 @@ def leer_fecha_dicha(valor: str) -> FechaDicha:
     if numerica is not None:
         return numerica
     return FechaDicha("invalida")
+
+
+_PALABRAS_DIA = {
+    "un": 1,
+    "uno": 1,
+    "dos": 2,
+    "tres": 3,
+    "cuatro": 4,
+    "cinco": 5,
+    "seis": 6,
+    "siete": 7,
+    "ocho": 8,
+    "nueve": 9,
+    "diez": 10,
+}
+_TOPE_DIAS = 10
+
+
+# DEMO: «hoy», «ayer», «anteayer» y «hace N días» se cuentan desde el día
+# de America/Argentina/Buenos_Aires que pasa quien llama. N es un número o
+# una palabra, de uno a diez. Para rehacerlo en vivo, cambia _fecha_relativa.
+# ponytail: [zona del CRM si la operación no es Argentina]
+def _fecha_relativa(texto: str, hoy: date | None) -> FechaDicha | None:
+    dias = _dias_relativos(texto)
+    if dias is None:
+        return None
+    if dias < 0 or hoy is None:
+        return FechaDicha("invalida")
+    return FechaDicha("ok", hoy - timedelta(days=dias))
+
+
+def _dias_relativos(texto: str) -> int | None:
+    fijos = {"hoy": 0, "ayer": 1, "anteayer": 2}
+    if texto in fijos:
+        return fijos[texto]
+    hallado = re.fullmatch(r"hace ([a-z0-9]+) dias?", texto)
+    if hallado is None:
+        return None
+    token = hallado.group(1)
+    if token.isdigit():
+        numero = int(token)
+        return numero if 1 <= numero <= _TOPE_DIAS else -1
+    return _PALABRAS_DIA.get(token, -1)
 
 
 def _fecha_en_palabras(texto: str) -> FechaDicha | None:

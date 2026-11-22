@@ -2,86 +2,82 @@
 
 ## Objetivo de la sesión
 
-Cerrar HO2 de Seguros Pampa: tool conversacional que pre-valida y deriva a un liquidador, textos para el constructor de Faro, y el contrato real de ese constructor. El agente no decide la cobertura. El despliegue en Railway lo hace el instructor.
+Cerrar el POC de Seguros Pampa en HO4: señales para revisión humana (imprevisto de Fraude), prompt v5, escenario F5 y la defensa de 3 minutos ante Martín. El agente no decide la cobertura. Sin commit, sin etiqueta y sin créditos de Faro.
 
 ## Estado actual
 
-HO1 está en `178a103`, etiqueta local `ho1`. HO2 de la tool plana está commiteado en `dbd988c` (encima de `809c878`). Working tree no limpio, verificado el 2026-11-21: 8 archivos modificados sin commit, el ajuste de fechas. `git diff --stat`: +273 / −15.
+HO4 está escrito en el árbol de trabajo y no está commiteado. HEAD es `cae39be` (cierre de HO3). Etiquetas existentes: `ho1`, `ho2`, `ho3`. No existe `ho4`.
 
-Ese ajuste, verificado con `ruff`, `mypy` y `pytest` (63 pruebas) antes de este traspaso:
+Verificado en esta sesión: `uv run ruff check .`, `uv run mypy src tests` y `uv run pytest` (75 pruebas). `denuncias.json` no cambió. `data/polizas.csv` suma una fila: `POL-N3W15`.
 
-- `leer_fecha_dicha` en `src/pampa/normalizar.py` (línea 67, `# DEMO:`). Acepta `3 de abril de 2026`, `03/04/2026`, `3-4-2026` y `2026-04-03` como 2026-04-03. Sin año (`3 de abril`) el motivo es `falta_anio` y la pregunta es `¿De qué año fue?`. Año de dos cifras: `ambigua`. Fecha imposible: `invalida`.
-- `hoy_del_caso` en `src/pampa/guiar.py` usa UTC−3 fijo (`ZONA_CASO`). A las 01:30 UTC del 2026-11-22 el día de la denuncia es 2026-11-21. No se usa `ZoneInfo`: en Windows falta el paquete `tzdata`.
-- Si el siniestro es posterior a ese día, sigue la alerta `fechas_invertidas` y el estado puede ser `lista_para_revision`.
+`uv run pampa legajo docs/agente/ejemplo-senales.json --comparar` mostró estado `lista_para_revision` y tres señales (`denuncia_tardia` 233 días, `siniestro_cerca_del_inicio`, `robo_total_poliza_nueva`). El identificador del legajo cambia en cada corrida (en esa corrida fue `DEN-6TLMP`). La fecha de denuncia salió `2026-11-22` (día de Argentina).
 
-`docs/agente/` no se tocó en el ajuste de fechas. Esos textos ya están en `dbd988c`.
-
-Railway no se desplegó. Faro no se configuró desde aquí.
+F5 no se corrió en Faro. Railway no se republicó: el servicio publicado sigue siendo el de HO2, sin el campo nuevo.
 
 ## Decisiones clave
 
-Engagement, en `decisiones.md` (implementadas): muestra local, solo autos, el agente no decide, secreto fuera del código, dos formatos de legajo, documentos `pendiente_de_carga`, y parámetros planos obligatorios (2026-11-21).
-
-Técnicas, en `docs/architecture_decisions.md` (implementadas): excepción de entregables del curso (incluye `docs/agente/` y `docs/demo-ho2.md`), sin base de datos, log JSON estándar, tope en memoria, HO1 oculto si `PAMPA_ENTORNO=produccion`, secreto con `hmac.compare_digest` sobre SHA-256, cuerpo de siete textos, fecha de denuncia en el día de Argentina, fecha dicha en español sin inventar el año.
-
-Otras, en el código:
-
-- Encabezado por defecto `x-faro-tool-secret`. Valor en crudo, sin Bearer. Vacío, `desconocido`, `no sabe`, `no sé`, `ninguno` y el resto de `VALORES_AUSENTES` en `src/pampa/guiar.py` cuentan como dato faltante.
-- `poliza_o_patente` es póliza si trae `POL-XXXXX`; si no, patente.
-- `formato_legajo` distinto de `generico` o `crm` queda en genérico y suma alerta `formato_legajo`.
-- Numérico con día y mes se lee día/mes/año (`normalizar.py`, línea 18). `03/04/2026` no se rechaza por ambigua.
-- Argentina va a UTC−3 fijo, no a `ZoneInfo`, porque este Windows no tiene `tzdata`.
+- Señales fuera del legajo y de `data/campos_crm.yaml`. No cambian `estado` ni `siguiente_paso`. Dicen «revisar», no «fraude». Implementada en `src/pampa/senales.py` y `calcular_senales`, llamada desde `_cerrar` en `src/pampa/guiar.py`. Registro en `decisiones.md` (2026-11-22) y en `docs/architecture_decisions.md`, sección HO4.
+- Umbrales de diseño, no cifras del caso: 60 días (denuncia tardía), 7 (cerca del inicio), 15 (póliza nueva en robo total), 2 denuncias de la misma póliza en la muestra. Marcados con `# DEMO:` y `# ponytail:` en `src/pampa/senales.py`.
+- No había un caso fácil con dos señales sin mover el corte 14/26. Se agregó `POL-N3W15` después de consumir la semilla `20261120` (`src/pampa/generar.py`). Titular ficticio 31, patente `QQ 880 ZZ`, vigencia desde `2026-04-01`. El robo de la demo es el `2026-04-03`. Alternativa descartada: sumar denuncias al lote de 40.
+- El asistente no menciona `senales_para_revision`. Eso vive en `docs/agente/prompt-v5.md` (3654 caracteres arriba de la nota). En el constructor esa versión es la v7. Por confirmar que ya se haya guardado en Faro: en el repo solo está el texto para pegar.
+- Mapa ya cerrado: v1–v3 HO2; v4 restauración de v3; v5 «antes» (prompt v3, modo texto, suite 12/12); v6 «después» (prompt v4). HO3 commiteado. El evaluador aprobó el teléfono `0800-333-2700` en P1.
 
 ## Archivos relevantes
 
-- `src/pampa/guiar.py`: tool. `hoy_del_caso`, `_fecha_siniestro`, `_ajustar_fecha`. `# DEMO:` en líneas 59, 165, 367 y 369.
-- `src/pampa/normalizar.py`: `leer_fecha_dicha` y `FechaDicha`. `# DEMO:` en la línea 67.
-- `src/pampa/api.py`: secreto en la línea 129. Producción solo `POST /api/v1/denuncias/guiada` y `GET /api/v1/salud`.
-- `src/pampa/config.py`: default del encabezado `x-faro-tool-secret`. `TOOL_SECRET` sin default.
-- `src/pampa/modelos.py`: `PedidoGuiado`, siete `str` obligatorios.
-- `tests/test_guiada.py` y `tests/test_normalizar.py`: secreto, CRM, formatos de fecha, año faltante, zona y alerta invertida.
-- `docs/agente/`: textos para pegar. Conteos anotados al final de cada archivo (v1 2209, v2 2650, v3 2645, `tool.md` 2724). v1 no tiene el bloque de cobertura. v2 y v3 sí, entre las dos marcas `### BLOQUE DEMO: no decide la cobertura`. v3 manda `formato_legajo` `crm`.
-- `docs/demo-ho2.md`: guion. Paso 6 señala la línea 165. Capturas a `docs/transcripciones-ho2/` (el instructor las exporta; la carpeta no se creó).
-- `.env.example`: `TOOL_SECRET_HEADER=x-faro-tool-secret` y `TOOL_SECRET=` vacío.
+- `src/pampa/senales.py`: los cinco códigos y los umbrales. Nuevo, sin seguimiento.
+- `src/pampa/guiar.py`: `_cerrar` arma las señales fuera de `_legajo`. El log solo guarda el conteo.
+- `src/pampa/modelos.py`: `SenalRevision` y `senales_para_revision` en `ResultadoGuiado`.
+- `src/pampa/generar.py`: `POLIZA_SENALES = "POL-N3W15"`, función `_poliza_senales`.
+- `src/pampa/cli.py`: `_senales` en `pampa legajo --comparar`.
+- `tests/test_senales.py`, `tests/test_cli.py`, `tests/test_conteo.py`: cada señal, el CRM intacto, 31 pólizas y 40 denuncias.
+- `docs/agente/prompt-v5.md`, `docs/agente/ejemplo-senales.json`.
+- `evals/escenarios.md`: F5 al final. `evals/README.md` dice que F5 no tiene resultado.
+- `docs/demo-ho4.md`, `docs/demo-ho4-guion-3min.md`.
+- `docs/demo-ho2.md`: solo se actualizaron números de línea del `# DEMO:` (60, 202, 404, 406).
+- `README.md`, `backlog.md`, `decisiones.md`, `docs/architecture_c4.md`, `docs/architecture_decisions.md`, `docs/changelog_backend.md`, `docs/index.md`, `data/README.md`.
 
 ## Comandos útiles
 
-Desde la raíz, con uv y Python 3.12:
-
 ```powershell
-uv sync
-uv run pampa revisar --todas
 uv run pytest
 uv run ruff check .
-uv run ruff format --check .
 uv run mypy src tests
-uv run uvicorn pampa.api:app --host 127.0.0.1 --port 8000
+uv run pampa legajo docs/agente/ejemplo-senales.json --comparar
+uv run pampa revisar --todas
 ```
 
-La tool local exige el encabezado y `TOOL_SECRET`. Sin secreto configurado responde 401. Producción: `PAMPA_ENTORNO=produccion`. El despliegue está en el README: `Dockerfile`, `railway.json`, health `GET /api/v1/salud`. No desplegar desde el agente.
+Mensaje de commit ya redactado, no ejecutado: «Agrega señales de revisión fuera del CRM y el guion de la defensa de HO4.»
+
+Etiqueta, tampoco ejecutada, después del commit:
+
+```powershell
+git tag ho4
+git push origin ho4
+```
 
 ## Errores y bloqueos
 
-Ninguno abierto en las pruebas. `ZoneInfo("America/Argentina/Buenos_Aires")` falla en este Windows con `ModuleNotFoundError: No module named 'tzdata'`. Por eso el offset fijo. En Linux el mismo offset sigue siendo el día correcto.
+Ninguno abierto. Durante HO4, ruff marcó el import de `senales` desordenado en `src/pampa/guiar.py` y mypy marcó `_catalogo` sin retorno en `tests/test_senales.py`. Los dos quedaron corregidos; la corrida final pasó.
+
+`HANDOFF.md` no está en `.gitignore` (verificado: no hay coincidencias). No se modificó `.gitignore`.
 
 ## Próximos pasos
 
-1. El instructor commitea el ajuste de fechas que está sin commit. Mensaje ya sugerido: «Lee la fecha del siniestro como la dice una persona y fecha la denuncia en el día de Argentina.» No hacer git de escritura.
-2. No rehacer HO2 ni tocar `docs/agente/` salvo pedido explícito. HO3 sigue en `backlog.md`: `evals/`, medir que ninguna salida decide la cobertura, demo interna con las 40 denuncias.
+1. No rehacer HO4. Si se retoma el código, correr `uv run pytest` y `uv run pampa legajo docs/agente/ejemplo-senales.json --comparar` y esperar tres señales y `lista_para_revision`.
+2. El usuario commitea con el mensaje de arriba y crea la etiqueta `ho4`. El agente no ejecuta git de escritura.
+3. En clase, seguir `docs/demo-ho4.md`: imprevisto `sp_m2_fraude`, mostrar señales, guardar v7 con `prompt-v5.md`, correr F5, ensayar el guion. No gastar créditos de Faro salvo pedido explícito.
 
 ## Pendientes y preguntas abiertas
 
-- Publicar Railway y pegar Faro: lo hace el instructor. El secreto lo carga él en el panel.
-- Etiqueta `ho1` existe en local. Si está en el remoto: por confirmar. No hay etiqueta `ho2`.
-- `docs/transcripciones-ho2/` todavía no existe.
-- `httpx2` no se instaló. El aviso de Starlette sigue filtrado en `pyproject.toml`.
+- Republicar Railway para que la tool en producción devuelva `senales_para_revision`. Por confirmar cuándo lo hace el instructor.
+- F5 no tiene corrida en Faro. El resultado no se inventa.
+- Si agregan `HANDOFF.md` al `.gitignore`, lo hace el usuario.
 
 ## Restricciones y preferencias
 
-- Español neutro, de tú. Responder en español. PowerShell, no CMD.
-- El agente nunca decide la cobertura. La tool responde `incompleta` o `lista_para_revision`. El legajo interno sigue en `completa` o `incompleta`.
-- Datos ficticios. Patentes `QQ` y `RR`. Sin DNI ni nombres reales. Piloto solo de autos.
-- No commits, push, tags ni otros git de escritura. No créditos de ElevenLabs en lo nuevo.
-- `AGENTS.md` sigue vigente, con las excepciones de `docs/architecture_decisions.md`. No modificar `.gitignore` por cuenta propia.
-- No enlazar este archivo desde `docs/`. No entra en el changelog. No es documentación viva.
-- `HANDOFF.md` no está en `.gitignore`. Conviene que el usuario agregue esa línea.
+- El agente nunca decide la cobertura. Estado de la tool: `incompleta` o `lista_para_revision`. Legajo interno: `completa` o `incompleta`.
+- Español neutro, de tú. Datos ficticios. Patentes `QQ` y `RR`. Sin DNI, direcciones ni nombres reales.
+- PowerShell. Sin `print` fuera de la salida de la CLI. Log JSON a stderr, sin relato, nombres ni patentes.
+- No git de escritura. No créditos de ElevenLabs ni de Faro salvo pedido explícito.
+- Secretos solo por entorno: `TOOL_SECRET_HEADER` y `TOOL_SECRET`. No copiarlos aquí.
+- Documentación viva: `README.md`, `docs/` de la lista blanca, `decisiones.md`, `backlog.md`. Este archivo no se enlaza ni se versiona.

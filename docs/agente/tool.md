@@ -36,7 +36,7 @@ Un valor vacío, o uno de estos textos, cuenta como dato faltante: desconocido, 
 
 - Tipo: texto
 - Descripción: número de póliza o patente del auto asegurado. El servicio distingue cuál es. Si todavía no lo tienes, manda desconocido.
-- Ejemplo: `POL-4G5JJ`
+- Ejemplo: `POL-YLBC5`
 
 ### tipo_siniestro
 
@@ -48,7 +48,7 @@ Un valor vacío, o uno de estos textos, cuenta como dato faltante: desconocido, 
 
 - Tipo: texto
 - Descripción: fecha del hecho, como la dijo la persona. Si no la dijo, manda desconocido.
-- Ejemplo: `2026-04-03`
+- Ejemplo: `ayer`
 
 ### relato
 
@@ -74,4 +74,4 @@ Un valor vacío, o uno de estos textos, cuenta como dato faltante: desconocido, 
 - Descripción: generico o crm. generico usa nombres legibles. crm usa los nombres internos del armado.
 - Ejemplo: `generico`
 ---
-Caracteres del texto para pegar (arriba de esta nota): 2724
+Caracteres del texto para pegar (arriba de esta nota): 2718

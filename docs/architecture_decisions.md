@@ -57,3 +57,5 @@ Atajos de datos e interfaz, alcance de autos, veredicto prohibido y secreto fuer
 
 - `senales_para_revision` no entra al legajo ni a `data/campos_crm.yaml`. El estado y `siguiente_paso` no cambian. Los umbrales (60, 7, 15 y 2) son de diseño y están marcados en `src/pampa/senales.py`.
 - `POL-N3W15` se agrega al final del generador, después de consumir la semilla. `denuncias.json` no cambia. El corte sigue en 40 denuncias, 14 y 26. Las pólizas pasan de 30 a 31.
+- La fecha del siniestro acepta `hoy`, `ayer`, `anteayer` y `hace N días` (N número o palabra, de uno a diez). El día es el de America/Argentina/Buenos_Aires, el mismo de la fecha de denuncia. La decisión está marcada con `# DEMO:` en `_fecha_relativa`.
+- El ejemplo del constructor es `POL-YLBC5` con fecha `ayer`: vigente, sin denuncias en la muestra y sin señales. `POL-N3W15` con el robo del 2026-04-03 queda como contraste. Esas dos señales (cerca del inicio y robo total con póliza nueva) no dependen de la fecha de hoy.

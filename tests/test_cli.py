@@ -1,6 +1,7 @@
 """Contrato de la CLI."""
 
 import re
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -48,13 +49,20 @@ def test_falta_el_objetivo(capsys: pytest.CaptureFixture[str]) -> None:
     assert "Indica un id de denuncia o --todas." in capsys.readouterr().out
 
 
-def test_legajo_compara_el_ejemplo(capsys: pytest.CaptureFixture[str]) -> None:
+def test_legajo_compara_el_ejemplo(
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr("pampa.guiar.hoy_del_caso", lambda momento=None: date(2026, 11, 22))
     assert ejecutar(["legajo", str(_EJEMPLO), "--comparar"]) == 0
     salida = capsys.readouterr().out
     assert "Estado: lista_para_revision" in salida
-    assert "numero_de_poliza: POL-4G5JJ" in salida
-    assert "POL_ID: POL-4G5JJ" in salida
-    assert "QQ002ZZ" in salida
+    assert "numero_de_poliza: POL-YLBC5" in salida
+    assert "POL_ID: POL-YLBC5" in salida
+    assert "QQ025ZZ" in salida
+    assert "2026-11-21" in salida
+    assert "- Ninguna" in salida
+    assert "denuncia_tardia" not in salida
     assert "registro_conductor (pendiente de carga)" in salida
     assert "Deriva la denuncia a un liquidador." in salida
     assert len(set(re.findall(r"DEN-[A-Z0-9]{5}", salida))) == 1

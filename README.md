@@ -9,7 +9,7 @@ La muestra refleja el caso de clase: 2.400 denuncias por mes, 35% completas al p
 - HO1, hecho: datos de muestra, slice local, decisiones, plan y guion.
 - HO2, hecho: denuncia guiada desplegada, agente en Faro (v1, v2 y v3) y tool probada. El guardrail de cobertura está en la tool, en `siguiente_paso` y en el prompt v2.
 - HO3, hecho: suite de 12 simulaciones corrida en Faro. v5 dio 12 de 12 y, al leer las transcripciones, inventó un teléfono. v6 lo corta.
-- HO4, hecho: señales para revisión humana, prompt v5 y guion de 3 minutos ante Martín.
+- HO4, hecho: señales para revisión humana, prompt v5 y guion de 3 minutos ante Martín. El caso limpio del constructor es `POL-YLBC5` con fecha `ayer`. El contraste con señales es `POL-N3W15`.
 
 ## Instalación
 
@@ -80,7 +80,7 @@ En v5 del constructor la suite dio 12 de 12 «pasó». Al leer las transcripcion
 
 ## Atajos
 
-Muestra local en vez del CRM. Semilla fija y corte 14/26. Parámetros de la tool en texto plano. Documentos declarados, no archivos. Fecha de la denuncia en el día de Argentina, con un desfase fijo de tres horas. Señales con umbrales de diseño (60, 7, 15 y 2), fuera del contrato de Paula.
+Muestra local en vez del CRM. Semilla fija y corte 14/26. Parámetros de la tool en texto plano. Documentos declarados, no archivos. Fecha de la denuncia en el día de Argentina, con un desfase fijo de tres horas. La fecha del siniestro acepta hoy, ayer, anteayer y hace N días sobre ese mismo día. Señales con umbrales de diseño (60, 7, 15 y 2), fuera del contrato de Paula.
 
 ## Qué falta para producción
 
