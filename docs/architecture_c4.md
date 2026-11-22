@@ -68,7 +68,7 @@ C4Component
     title Componentes del paquete pampa
 
     Container_Boundary(paquete, "Paquete pampa") {
-        Component(cli, "CLI", "argparse", "Comandos datos y revisar")
+        Component(cli, "CLI", "argparse", "Comandos datos, revisar y legajo")
         Component(http, "API HTTP", "FastAPI", "Rutas, secreto y errores")
         Component(guiada, "Denuncia guiada", "Python", "Legajo desde lo que dijo el chat")
         Component(nucleo, "Revisión", "Python", "Faltantes y alertas")
@@ -79,6 +79,7 @@ C4Component
     }
 
     Rel(cli, nucleo, "Pide la revisión")
+    Rel(cli, guiada, "Compara el legajo, sin secreto")
     Rel(http, guiada, "POST guiada")
     Rel(http, nucleo, "POST revisar, solo local")
     Rel(guiada, nucleo, "Reusa la pre-validación")
@@ -93,7 +94,7 @@ C4Component
 
 | Componente | Responsabilidad |
 | --- | --- |
-| CLI | Entrada de terminal y texto final |
+| CLI | Entrada de terminal, revisión local y comparación de legajos sin secreto |
 | API HTTP | Secreto, límite de pedidos, errores y las rutas publicadas |
 | Denuncia guiada | Traduce el chat a una revisión y, si no falta nada, arma el legajo |
 | Revisión | Calcula faltantes y alertas. El estado interno es `completa` o `incompleta` |

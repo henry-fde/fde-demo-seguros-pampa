@@ -1,12 +1,24 @@
-"""Comandos locales: generar la muestra y revisar denuncias."""
+"""Comandos locales: generar la muestra, revisar denuncias y mostrar el legajo."""
 
 import argparse
 import io
+import json
 import re
+import shutil
 import sys
+from pathlib import Path
+
+from pydantic import ValidationError
 
 from pampa.config import Ajustes
-from pampa.modelos import ResultadoRevision
+from pampa.guiar import comparar_legajos
+from pampa.modelos import (
+    DocumentoPendiente,
+    PedidoGuiado,
+    ResultadoGuiado,
+    ResultadoRevision,
+    ValorLegajo,
+)
 from pampa.registro import configurar_registro, logger_pampa
 from pampa.rutas import directorio_datos
 from pampa.servicio import DenunciaNoEncontrada, generar_muestra, revisar_por_id, revisar_todas
@@ -14,6 +26,10 @@ from pampa.servicio import DenunciaNoEncontrada, generar_muestra, revisar_por_id
 _log = logger_pampa("cli")
 _PATRON_DENUNCIA = re.compile(r"^DEN-[A-Z0-9]{5}$")
 _CIERRE = "El estado no es un veredicto de cobertura."
+_COMANDOS = "Indica un comando: datos, revisar o legajo."
+_HUECO = "   "
+_TITULO_GENERICO = "Genérico. Lo lee quien denuncia."
+_TITULO_CRM = "CRM. Lo carga Paula."
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -32,7 +48,7 @@ def ejecutar(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     comando = args.comando
     if not isinstance(comando, str):
-        print("Indica un comando: datos o revisar.")
+        print(_COMANDOS)
         return 2
     try:
         directorio = directorio_datos(ajustes)
@@ -42,6 +58,8 @@ def ejecutar(argv: list[str] | None = None) -> int:
             return 0
         if comando == "revisar":
             return _revisar(directorio, args)
+        if comando == "legajo":
+            return _legajo(directorio, args)
     except FileNotFoundError:
         _log.error("datos_no_encontrados")
         print(
@@ -52,7 +70,7 @@ def ejecutar(argv: list[str] | None = None) -> int:
         _log.error("no_se_pudo_completar", extra={"contexto": {"mensaje": str(exc)}})
         print(str(exc))
         return 1
-    print("Indica un comando: datos o revisar.")
+    print(_COMANDOS)
     return 2
 
 
@@ -113,6 +131,94 @@ def _formatear_una(resultado: ResultadoRevision) -> str:
     return "\n".join(lineas)
 
 
+def _legajo(directorio: object, args: argparse.Namespace) -> int:
+    if not isinstance(directorio, Path):
+        print("No se encontraron los datos de muestra.")
+        return 1
+    archivo = args.archivo
+    comparar = args.comparar
+    if not isinstance(archivo, str) or not isinstance(comparar, bool):
+        print("Indica un archivo JSON y agrega --comparar.")
+        return 2
+    if not comparar:
+        print("Agrega --comparar para ver el legajo genérico y el del CRM.")
+        return 2
+    camino = Path(archivo)
+    if camino.suffix.lower() != ".json" or not camino.is_file():
+        print("Indica un archivo JSON con los siete textos de la tool.")
+        return 2
+    try:
+        bruto = json.loads(camino.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        print("No se pudo leer el archivo como JSON.")
+        return 1
+    try:
+        pedido = PedidoGuiado.model_validate(bruto)
+    except ValidationError:
+        print("El archivo tiene que traer los siete textos de la tool.")
+        return 1
+    generico, crm = comparar_legajos(directorio, pedido)
+    print(formatear_comparacion(generico, crm))
+    return 0
+
+
+def formatear_comparacion(
+    generico: ResultadoGuiado,
+    crm: ResultadoGuiado,
+    columnas: int | None = None,
+) -> str:
+    if columnas is None:
+        columnas = shutil.get_terminal_size().columns
+    if generico.legajo is None or crm.legajo is None:
+        cuerpo = _sin_legajo(generico)
+    else:
+        cuerpo = _juntar(
+            _bloque(_TITULO_GENERICO, generico.legajo),
+            _bloque(_TITULO_CRM, crm.legajo),
+            columnas,
+        )
+    return "\n".join([f"Estado: {generico.estado}", cuerpo, generico.siguiente_paso, _CIERRE])
+
+
+def _sin_legajo(resultado: ResultadoGuiado) -> str:
+    lineas = ["Todavía no hay legajo para comparar.", "Faltantes:"]
+    if resultado.faltantes:
+        lineas.extend(f"- {item.pregunta}" for item in resultado.faltantes)
+    else:
+        lineas.append("- Ninguno")
+    return "\n".join(lineas)
+
+
+def _bloque(titulo: str, legajo: dict[str, ValorLegajo]) -> list[str]:
+    lineas = [titulo]
+    for clave, valor in legajo.items():
+        lineas.extend(_campo(clave, valor))
+    return lineas
+
+
+def _campo(clave: str, valor: ValorLegajo) -> list[str]:
+    if isinstance(valor, str):
+        return [f"{clave}: {valor}"]
+    return [f"{clave}:", *(f"  {_documento(item)}" for item in valor)]
+
+
+def _documento(item: DocumentoPendiente) -> str:
+    return f"{item.tipo} (pendiente de carga)"
+
+
+def _juntar(izquierda: list[str], derecha: list[str], columnas: int) -> str:
+    ancho = max(len(linea) for linea in izquierda)
+    if ancho + len(_HUECO) + max(len(linea) for linea in derecha) > columnas:
+        return "\n".join(izquierda) + "\n\n" + "\n".join(derecha)
+    alto = max(len(izquierda), len(derecha))
+    filas: list[str] = []
+    for indice in range(alto):
+        izquierda_fila = izquierda[indice] if indice < len(izquierda) else ""
+        derecha_fila = derecha[indice] if indice < len(derecha) else ""
+        filas.append(f"{izquierda_fila.ljust(ancho)}{_HUECO}{derecha_fila}".rstrip())
+    return "\n".join(filas)
+
+
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="pampa",
@@ -123,6 +229,16 @@ def _parser() -> argparse.ArgumentParser:
     revisar = sub.add_parser("revisar", help="Revisa una denuncia o resume el lote.")
     revisar.add_argument("id_denuncia", nargs="?")
     revisar.add_argument("--todas", action="store_true", help="Resume cuántas están completas.")
+    legajo = sub.add_parser(
+        "legajo",
+        help="Muestra el legajo de una denuncia guiada, sin secreto ni créditos.",
+    )
+    legajo.add_argument("archivo", help="JSON con los siete textos de la tool.")
+    legajo.add_argument(
+        "--comparar",
+        action="store_true",
+        help="Muestra el formato genérico y el CRM, uno al lado del otro.",
+    )
     return parser
 
 

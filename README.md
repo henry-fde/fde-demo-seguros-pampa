@@ -7,7 +7,7 @@ La muestra refleja el caso de clase: 2.400 denuncias por mes, 35% completas al p
 ## Estado por sesión
 
 - HO1, hecho: datos de muestra, slice local, decisiones, plan y guion.
-- HO2, hecho en el repo: denuncia guiada, secreto, textos del agente y empaquetado para Railway. El despliegue y el pegado en Faro los hace el instructor.
+- HO2, hecho: denuncia guiada desplegada, agente en Faro (v1, v2 y v3) y tool probada. El guardrail de cobertura está en la tool, en `siguiente_paso` y en el prompt v2.
 - HO3, pendiente: evals.
 - HO4, pendiente: desarrollo guiado por la demo y demo day.
 
@@ -46,6 +46,7 @@ En el servicio de Railway carga también `PAMPA_ENTORNO=produccion`. La imagen y
 ```powershell
 uv run pampa revisar --todas
 uv run pampa revisar DEN-DOC0Q
+uv run pampa legajo docs/agente/ejemplo-denuncia.json --comparar
 uv run uvicorn pampa.api:app --host 127.0.0.1 --port 8000
 uv run pytest
 uv run ruff check .
@@ -59,7 +60,7 @@ Con `PAMPA_ENTORNO=produccion` el proceso solo sirve `POST /api/v1/denuncias/gui
 
 ## Despliegue en Railway
 
-No está publicado desde este repo. Cuando lo publiques:
+El servicio ya está publicado y la tool respondió en v1, v2 y v3. El dominio y el secreto se cargaron a mano: no están en el repo. Para volver a publicarlo:
 
 1. Crea un servicio vacío en Railway y conéctalo a este repositorio.
 2. Railway toma el `Dockerfile` y `railway.json`. El health check es `GET /api/v1/salud`. El proceso escucha en `0.0.0.0` y en `$PORT`.

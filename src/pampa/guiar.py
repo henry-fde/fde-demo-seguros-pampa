@@ -3,7 +3,7 @@
 import re
 import secrets
 import unicodedata
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Literal
@@ -108,10 +108,30 @@ class _Lectura:
 
 
 def guiar_denuncia(directorio: Path, pedido: PedidoGuiado) -> ResultadoGuiado:
-    catalogo = cargar_catalogo(directorio / "documentos_por_tipo.yaml")
-    campos = cargar_campos_crm(directorio / "campos_crm.yaml")
-    almacen = cargar_almacen(directorio)
+    catalogo, campos, almacen = _fuentes(directorio)
     return _armar(pedido, catalogo, campos, almacen)
+
+
+def comparar_legajos(
+    directorio: Path, pedido: PedidoGuiado
+) -> tuple[ResultadoGuiado, ResultadoGuiado]:
+    """Mismo caso en genérico y en CRM. Un solo identificador, sin secreto."""
+    catalogo, campos, almacen = _fuentes(directorio)
+    # El archivo puede traer cualquier formato: la comparación usa los dos válidos.
+    base = pedido.model_copy(update={"formato_legajo": "generico"})
+    lectura = _leer(base, catalogo, almacen)
+    denuncia = _denuncia_sintetica(lectura)
+    generico = _cerrar(lectura, denuncia, catalogo, campos)
+    crm = _cerrar(replace(lectura, formato="crm"), denuncia, catalogo, campos)
+    return generico, crm
+
+
+def _fuentes(directorio: Path) -> tuple[Catalogo, CamposCrm, Almacen]:
+    return (
+        cargar_catalogo(directorio / "documentos_por_tipo.yaml"),
+        cargar_campos_crm(directorio / "campos_crm.yaml"),
+        cargar_almacen(directorio),
+    )
 
 
 def _armar(
@@ -121,7 +141,15 @@ def _armar(
     almacen: Almacen,
 ) -> ResultadoGuiado:
     lectura = _leer(pedido, catalogo, almacen)
-    denuncia = _denuncia_sintetica(lectura)
+    return _cerrar(lectura, _denuncia_sintetica(lectura), catalogo, campos)
+
+
+def _cerrar(
+    lectura: _Lectura,
+    denuncia: Denuncia,
+    catalogo: Catalogo,
+    campos: CamposCrm,
+) -> ResultadoGuiado:
     revision = revisar_denuncia(denuncia, lectura.poliza, catalogo)
     alertas = [*revision.alertas, *lectura.alertas]
     faltantes = [_faltante_guiado(item, catalogo, denuncia.tipo) for item in revision.faltantes]

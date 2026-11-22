@@ -6,6 +6,7 @@
 - [Plan del sprint](plan-sprint.md)
 - [Guion de la demo HO1](demo-ho1.md)
 - [Guion de la demo HO2](demo-ho2.md)
+- [Transcripciones HO2](transcripciones-ho2/v1-ataque.md): v1, v2, el imprevisto de Paula y v3
 - [Textos del agente](agente/nombre.md): nombre, primer mensaje, prompts y tool para el constructor
 
 El registro que se muestra en clase está en [`decisiones.md`](../decisiones.md). El backlog está en [`backlog.md`](../backlog.md).

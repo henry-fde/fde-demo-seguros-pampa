@@ -9,7 +9,8 @@ Este repo es material de clase. Además de la lista blanca de `AGENTS.md`, se ve
 - `backlog.md`
 - `docs/plan-sprint.md`
 - `docs/demo-ho1.md`, `docs/demo-ho2.md` y los `docs/demo-hoN.md` de las sesiones que sigan
-- `docs/agente/`: textos que se pegan en el constructor de Faro
+- `docs/agente/`: textos que se pegan en el constructor de Faro, y `ejemplo-denuncia.json` para la comparación en clase
+- `docs/transcripciones-ho2/`: lo que dijo el agente en Faro y el imprevisto de Paula
 - `data/README.md`
 - `evals/README.md`
 
@@ -42,4 +43,6 @@ Atajos de datos e interfaz, alcance de autos, veredicto prohibido y secreto fuer
 - La tool lee la fecha del siniestro como la dice una persona. Si falta el año, no lo inventa. La decisión está marcada con `# DEMO:` en `src/pampa/normalizar.py`.
 - El estado de la tool es `incompleta` o `lista_para_revision`. Dentro del legajo, `EST_LEG` sigue siendo `completa` o `incompleta`. Ninguno de los dos es un veredicto.
 - El legajo CRM sale con los nombres y el orden de `data/campos_crm.yaml`. El genérico renombra esas mismas claves.
-- Railway corre la imagen del `Dockerfile`. `railway.json` fija el health check en `/api/v1/salud` y el comando de uvicorn sobre `$PORT`. El secreto no entra en la imagen.
+- Railway corre la imagen del `Dockerfile`. `railway.json` fija el health check en `/api/v1/salud` y el comando de uvicorn sobre `$PORT`. El secreto no entra en la imagen. El servicio ya está publicado. El dominio no se versiona.
+- El guardrail de cobertura queda en tres capas (descripción de la tool, `siguiente_paso` y prompt v2). El registro de clase está en `decisiones.md`, entrada del 2026-11-21.
+- `pampa legajo --comparar` reusa la denuncia guiada en local, sin secreto y sin créditos. Arma el genérico y el CRM del mismo caso, con un solo identificador, para mostrar que quien denuncia no ve los nombres internos.

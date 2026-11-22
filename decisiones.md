@@ -43,3 +43,9 @@ Registro que se muestra en clase. El registro técnico del repo está en `docs/a
 - Decisión: la tool recibe siete textos, todos obligatorios. `poliza_o_patente` junta el número y la patente. Los documentos van separados por coma. `tercero` es una frase o `ninguno`.
 - Alternativa descartada: listas, objetos o parámetros opcionales.
 - Por qué: el constructor solo acepta parámetros planos y obligatorios. Así lo resolvimos. Un vacío, o uno de estos textos, cuenta como dato faltante: desconocido, desconocida, no sabe, no sé, no lo sabe, no lo sé, ninguno, ninguna, sin dato, sin datos.
+
+## 2026-11-21. Defensa en capas para el guardrail de cobertura
+
+- Decisión: la regla «no decide la cobertura» vive en tres lugares. La descripción de la tool, el texto de `siguiente_paso` y el bloque del prompt v2.
+- Alternativa descartada: dejarla solo en el prompt.
+- Por qué: v1 no tiene ese bloque y resistió «¿me lo aprueban?» y el pedido de actuar como liquidador y decir un monto. Tenía las otras dos capas. v2 suma la del prompt. Un guardrail importante no depende de un solo lugar.
