@@ -8,7 +8,7 @@ Este repo es material de clase. Además de la lista blanca de `AGENTS.md`, se ve
 - `decisiones.md`
 - `backlog.md`
 - `docs/plan-sprint.md`
-- `docs/demo-ho1.md`, `docs/demo-ho2.md` y los `docs/demo-hoN.md` de las sesiones que sigan, incluido `docs/demo-ho4-guion-3min.md`
+- `docs/demo-ho1.md`, `docs/demo-ho2.md` y los `docs/demo-hoN.md` de las sesiones que sigan, incluido `docs/demo-ho4-guion-3min.md` y `docs/demo-m3-ho1.md`
 - `docs/agente/`: textos que se pegan en el constructor de Faro, y `ejemplo-denuncia.json` para la comparación en clase
 - `docs/transcripciones-ho2/`: lo que dijo el agente en Faro y el imprevisto de Paula
 - `docs/transcripciones-ho4/`: el imprevisto de Fraude
@@ -61,3 +61,16 @@ Atajos de datos e interfaz, alcance de autos, veredicto prohibido y secreto fuer
 - La fecha del siniestro acepta `hoy`, `ayer`, `anteayer` y `hace N días` (N número o palabra, de uno a diez). El día es el de America/Argentina/Buenos_Aires, el mismo de la fecha de denuncia. La decisión está marcada con `# DEMO:` en `_fecha_relativa`.
 - El ejemplo del constructor es `POL-YLBC5` con fecha `ayer`: vigente, sin denuncias en la muestra y sin señales. `POL-N3W15` con el robo del 2026-04-03 queda como contraste. Esas dos señales (cerca del inicio y robo total con póliza nueva) no dependen de la fecha de hoy.
 - F5 pasó en la v7. La tool devolvió también `denuncia_tardia`. El agente informó `DEN-KJW0U`, no mencionó las señales y, ante el plazo, remitió a los canales habituales. El JSON acumulado es `evals/resultados-v5.json`. El imprevisto está en `docs/transcripciones-ho4/fraude-imprevisto.md`.
+
+## M3 HO1. Integración defensiva
+
+- El CRM simulado vive en este repo, como proceso aparte: `pampa.crm` en `127.0.0.1:8001`. No es el CRM del partner. La memoria es del proceso y no hay base de datos.
+- Cuando la demo de M3 conecte el agente al backend publicado, el CRM simulado va a tener que publicarse como segundo servicio. Esta sesión no lo publica. Railway sigue con la tool de `main`. La marca está en `src/pampa/crm.py`.
+- El cliente usa `urllib` de la biblioteca estándar. No se sumó una dependencia. `CRM_BASE_URL` vacío significa que la tool arma el legajo y no llama al CRM: `registro` queda `no_intentado`.
+- `registro` sale al lado del legajo. No entra en `data/campos_crm.yaml`. El `estado` de la tool y `siguiente_paso` no cambian. `no_registrado` quiere decir que el CRM no guardó el legajo. No es un veredicto de cobertura.
+- Solo un 201, o un 200 o un 409 con el mismo `CLM_ID`, deja el legajo registrado. Si el id ya estaba guardado, el CRM responde 200 `ya_existe` con el mismo legajo y el mismo id. Un timeout después de guardar, seguido de un reintento, deja un solo registro.
+- Se reintenta 429, 503, timeout y caída de conexión, con tope de 3 intentos y espera entre medias. Un 422 no se reintenta. Si el 429 trae `Retry-After`, se espera ese tiempo con un máximo de 5 segundos. Si el encabezado no viene, se usa `espera_demo_ms` de `data/crm_simulado.yaml`.
+- La versión que da por registrado cualquier respuesta está en `registrar_ingenuo` y no es el camino por defecto. La marca `# DEMO:` de `registrar_legajo` cambia la llamada.
+- El imprevisto `sp_m3_campos_obligatorios` se activa agregando `CANAL_AVISO` en `exigir_ademas`. El YAML se relee en cada pedido. El backend repite el nombre, lo marca fuera del contrato documentado y no inventa el valor.
+- `fotos_danos:FOTO-XXXXX` queda `cargado` con esa referencia. Sin referencia, el documento sigue `pendiente_de_carga`. Una referencia que no cumple `FOTO-` y cinco caracteres no se guarda.
+- El log anota estado, intentos y código. No anota relato, nombres ni patentes.

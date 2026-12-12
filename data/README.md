@@ -11,7 +11,8 @@ Si editas el CSV o el JSON a mano, ese comando los vuelve a la semilla.
 - `polizas.csv`: 31 pólizas de auto. Número, titular, vigencia, patente y cobertura contratada (responsabilidad civil, terceros completo o todo riesgo). `POL-N3W15` se agrega después de la semilla, para el caso de señales de HO4. No suma denuncias.
 - `denuncias.json`: 40 denuncias. 14 completas y 26 incompletas.
 - `documentos_por_tipo.yaml`: documentos y datos que pide cada tipo de auto.
-- `campos_crm.yaml`: campos del legajo en el CRM del partner. HO1 no los lee. HO2 los usa para pedirlos como los carga el armado del legajo.
+- `campos_crm.yaml`: campos del legajo en el CRM del partner. HO1 no los lee. HO2 los usa para pedirlos como los carga el armado del legajo. En M3 es el contrato documentado.
+- `crm_simulado.yaml`: tope, fallos transitorios, espera y campos extra que exige el CRM simulado. Cada pedido lo vuelve a leer. El imprevisto `sp_m3_campos_obligatorios` agrega `CANAL_AVISO` en `exigir_ademas`.
 
 ## Suciedad a propósito
 

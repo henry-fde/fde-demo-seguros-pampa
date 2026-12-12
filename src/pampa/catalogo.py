@@ -5,7 +5,7 @@ from pathlib import Path
 import yaml
 from pydantic import ValidationError
 
-from pampa.modelos import CamposCrm, Catalogo
+from pampa.modelos import CamposCrm, Catalogo, ReglasCrm
 
 
 def cargar_catalogo(ruta: Path) -> Catalogo:
@@ -22,6 +22,14 @@ def cargar_campos_crm(ruta: Path) -> CamposCrm:
         return CamposCrm.model_validate(crudo)
     except ValidationError as exc:
         raise ValueError(f"Campos de CRM inválidos ({_campos(exc)}).") from None
+
+
+def cargar_reglas_crm(ruta: Path) -> ReglasCrm:
+    crudo = yaml.safe_load(ruta.read_text(encoding="utf-8"))
+    try:
+        return ReglasCrm.model_validate(crudo)
+    except ValidationError as exc:
+        raise ValueError(f"Reglas del CRM inválidas ({_campos(exc)}).") from None
 
 
 def _campos(exc: ValidationError) -> str:

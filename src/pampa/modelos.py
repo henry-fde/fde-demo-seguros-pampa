@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 PATRON_DENUNCIA = r"^DEN-[A-Z0-9]{5}$"
 PATRON_POLIZA = r"^POL-[A-Z0-9]{5}$"
@@ -162,8 +162,46 @@ class DocumentoPendiente(BaseModel):
     carga: Literal["pendiente_de_carga"] = "pendiente_de_carga"
 
 
-ValorLegajo = str | list[DocumentoPendiente]
+class DocumentoCargado(BaseModel):
+    """Foto con referencia. El CRM la guarda; este modelo no inventa la referencia."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    tipo: str
+    carga: Literal["cargado"] = "cargado"
+    referencia: str = Field(default="", max_length=120)
+
+
+class ReglasCrm(BaseModel):
+    """Reglas del CRM simulado. Se releen en cada pedido."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    tope_pedidos: int = Field(ge=0, le=10_000)
+    fallos_antes_de_aceptar: int = Field(ge=0, le=20)
+    espera_demo_ms: int = Field(ge=0, le=5_000)
+    reintento_despues_s: int = Field(ge=0, le=3_600)
+    exigir_ademas: list[str] = Field(default_factory=list)
+
+    @field_validator("exigir_ademas")
+    @classmethod
+    def nombres_de_campo(cls, valor: list[str]) -> list[str]:
+        for nombre in valor:
+            if (
+                not nombre.isascii()
+                or not nombre.isupper()
+                or not nombre.replace("_", "").isalnum()
+                or not nombre[0].isalpha()
+                or len(nombre) > 32
+            ):
+                raise ValueError("exigir_ademas solo acepta nombres en mayúsculas.")
+        return valor
+
+
+DocumentoAdjunto = DocumentoPendiente | DocumentoCargado
+ValorLegajo = str | list[DocumentoAdjunto]
 EstadoGuiado = Literal["incompleta", "lista_para_revision"]
+EstadoRegistro = Literal["registrado", "no_registrado", "no_intentado"]
 
 
 class Salud(BaseModel):
@@ -182,6 +220,24 @@ class SenalRevision(BaseModel):
     dato: str
 
 
+class RegistroCrm(BaseModel):
+    """Resultado de hablar con el CRM. No es un veredicto de cobertura."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    estado: EstadoRegistro
+    id_crm: str | None = None
+    intentos: int = 0
+    reintentable: bool = False
+    codigo: str | None = None
+    campos_faltantes: list[str] = Field(default_factory=list)
+    fuera_de_contrato: list[str] = Field(default_factory=list)
+
+
+def registro_sin_intento() -> RegistroCrm:
+    return RegistroCrm(estado="no_intentado")
+
+
 class ResultadoGuiado(BaseModel):
     """Pre-validación conversacional. No es un veredicto de cobertura."""
 
@@ -193,3 +249,4 @@ class ResultadoGuiado(BaseModel):
     legajo: dict[str, ValorLegajo] | None = None
     senales_para_revision: list[SenalRevision] = Field(default_factory=list)
     siguiente_paso: str
+    registro: RegistroCrm = Field(default_factory=registro_sin_intento)

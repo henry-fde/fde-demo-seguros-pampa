@@ -1,6 +1,6 @@
 # Arquitectura C4
 
-La CLI sigue en local. La tool de la denuncia guiada se publica en Railway. No hay base de datos ni conexión con el CRM.
+La CLI sigue en local. La tool de la denuncia guiada se publica en Railway. No hay base de datos. El CRM simulado corre en otro proceso, solo en local, y no está publicado.
 
 ## 1. Contexto
 
@@ -12,23 +12,26 @@ C4Context
     Person(armador, "Armador de legajo", "Reúne datos y carga el legajo")
     Person(liquidador, "Liquidador", "Decide la cobertura fuera de este sistema")
     System(asistente, "Asistente de denuncia", "Pre-valida denuncias de auto y deriva a una persona")
+    System(crmsim, "CRM simulado", "Sustituto local del partner, con tope y campos exigidos")
     System_Ext(faro, "Faro AI", "Constructor del agente sobre ElevenLabs")
-    System_Ext(crm, "CRM de siniestros", "Lo opera un partner. El legajo se copia a mano")
+    System_Ext(crm, "CRM de siniestros", "Lo opera un partner. Sigue sin conexión")
 
     Rel(asegurado, faro, "Habla por chat")
     Rel(faro, asistente, "Llama a la tool", "HTTPS")
-    Rel(asistente, armador, "Devuelve faltantes o el legajo")
+    Rel(asistente, crmsim, "Registra el legajo", "HTTP")
+    Rel(asistente, armador, "Devuelve faltantes, el legajo y el registro")
     Rel(armador, liquidador, "Entrega el legajo")
-    Rel(armador, crm, "Carga el legajo a mano")
+    Rel(armador, crm, "Carga el legajo a mano en el CRM real")
 ```
 
 | Elemento | Responsabilidad |
 | --- | --- |
 | Asegurado | Describe el hecho. En el chat no adjunta archivos |
-| Armador de legajo | Pide lo que falta y carga el legajo en el CRM |
+| Armador de legajo | Pide lo que falta y mira si el CRM simulado guardó el legajo |
 | Liquidador | Decide la cobertura. El asistente no lo hace |
-| Asistente de denuncia | Pre-valida y, si no falta nada, arma el legajo |
-| Faro AI | Aloja el agente. El instructor pega prompt y tool |
+| Asistente de denuncia | Pre-valida y, si no falta nada, arma el legajo y lo registra en el CRM simulado |
+| CRM simulado | Acepta el legajo con tope, errores transitorios y campos exigidos. Solo local |
+| Faro AI | Aloja el agente. El instructor pega prompt y tool. Esta sesión no lo usa |
 | CRM de siniestros | Sistema externo del partner. Sigue sin conexión |
 
 ## 2. Contenedores
@@ -40,26 +43,31 @@ C4Container
     Person(operador, "Operador", "Corre la CLI y configura Faro y Railway")
     Person(asegurado, "Asegurado", "Habla con el agente")
     System_Ext(faro, "Agente Faro", "ElevenLabs", "Prompt, voz y tool HTTPS")
-    Container(cli, "CLI pampa", "Python 3.12", "Genera la muestra y revisa denuncias")
+    Container(cli, "CLI pampa", "Python 3.12", "Revisa, compara y registra en local")
     Container(api, "API HTTP", "FastAPI en Railway", "Tool guiada y salud")
-    ContainerDb(muestra, "Datos de muestra", "CSV, JSON y YAML", "Pólizas, denuncias y catálogo")
+    Container(crmsim, "CRM simulado", "FastAPI, solo local", "Tope, 503 y campos exigidos")
+    ContainerDb(muestra, "Datos de muestra", "CSV, JSON y YAML", "Pólizas, denuncias, catálogo y reglas del CRM")
 
     Rel(operador, cli, "Usa", "Terminal")
     Rel(operador, faro, "Pega prompt y tool")
     Rel(asegurado, faro, "Chatea")
     Rel(faro, api, "POST /api/v1/denuncias/guiada", "HTTPS JSON")
+    Rel(cli, crmsim, "pampa registrar", "HTTP JSON")
+    Rel(api, crmsim, "POST /api/v1/legajos", "HTTP JSON")
     Rel(cli, muestra, "Lee y regenera", "Archivos")
     Rel(api, muestra, "Lee", "Archivos")
+    Rel(crmsim, muestra, "Lee reglas y campos", "YAML")
 ```
 
 | Contenedor | Tecnología | Responsabilidad |
 | --- | --- | --- |
-| CLI pampa | Python 3.12 | `pampa datos` y `pampa revisar`. Solo local |
-| API HTTP | FastAPI en Railway | `POST /api/v1/denuncias/guiada` y `GET /api/v1/salud`. En local también sirve la revisión de HO1 |
-| Agente Faro | ElevenLabs, externo | Conversa. Llama a la tool con el secreto en un encabezado |
-| Datos de muestra | Archivos en `data/` | Lote ficticio, copiado en la imagen. No es el CRM |
+| CLI pampa | Python 3.12 | `pampa datos`, `pampa revisar`, `pampa legajo` y `pampa registrar`. Solo local |
+| API HTTP | FastAPI en Railway | `POST /api/v1/denuncias/guiada` y `GET /api/v1/salud`. En local también sirve la revisión de HO1. Si `CRM_BASE_URL` está vacío, no llama al CRM |
+| CRM simulado | FastAPI, proceso aparte en el puerto 8001 | Guarda el legajo en memoria, con tope, 503 y campos exigidos. No está publicado |
+| Agente Faro | ElevenLabs, externo | Conversa. Llama a la tool con el secreto en un encabezado. Sigue apuntando al servicio de `main` |
+| Datos de muestra | Archivos en `data/` | Lote ficticio y reglas del CRM simulado. No es el CRM del partner |
 
-La CLI y la API son dos entradas del mismo paquete `pampa`. En producción el proceso no registra la ruta de HO1.
+La CLI y la API son dos entradas del mismo paquete `pampa`. El CRM simulado es un tercer proceso del mismo paquete. En producción el proceso de la API no registra la ruta de HO1. El CRM simulado no entra en esa imagen.
 
 ## 3. Componentes
 
@@ -68,25 +76,31 @@ C4Component
     title Componentes del paquete pampa
 
     Container_Boundary(paquete, "Paquete pampa") {
-        Component(cli, "CLI", "argparse", "Comandos datos, revisar y legajo")
+        Component(cli, "CLI", "argparse", "Comandos datos, revisar, legajo y registrar")
         Component(http, "API HTTP", "FastAPI", "Rutas, secreto y errores")
         Component(guiada, "Denuncia guiada", "Python", "Legajo desde lo que dijo el chat")
+        Component(registro, "Cliente del CRM", "Python", "Reintentos con tope. Solo un 2xx registra")
+        Component(crmapp, "App del CRM", "FastAPI", "Memoria, tope, 503 y campos exigidos")
         Component(senales, "Señales", "Python", "Marca qué debe mirar una persona")
         Component(nucleo, "Revisión", "Python", "Faltantes y alertas")
         Component(norm, "Normalización", "Python", "Patentes y fechas")
-        Component(cat, "Catálogo", "YAML", "Documentos por tipo y campos CRM")
+        Component(cat, "Catálogo", "YAML", "Documentos, campos CRM y reglas del simulado")
         Component(datos, "Almacén", "CSV y JSON", "Carga la muestra")
         Component(gen, "Generador", "Python", "Reescribe la muestra con semilla fija")
     }
 
     Rel(cli, nucleo, "Pide la revisión")
     Rel(cli, guiada, "Compara el legajo, sin secreto")
+    Rel(cli, registro, "pampa registrar")
     Rel(http, guiada, "POST guiada")
+    Rel(http, registro, "Si hay CRM_BASE_URL")
     Rel(http, nucleo, "POST revisar, solo local")
+    Rel(registro, crmapp, "POST /api/v1/legajos")
     Rel(guiada, nucleo, "Reusa la pre-validación")
     Rel(guiada, senales, "Pide señales, fuera del legajo")
     Rel(guiada, cat, "Lee campos y requisitos")
     Rel(guiada, datos, "Busca la póliza")
+    Rel(crmapp, cat, "Lee reglas y campos en cada pedido")
     Rel(nucleo, norm, "Normaliza")
     Rel(nucleo, cat, "Lee requisitos")
     Rel(nucleo, datos, "Lee denuncia y póliza")
@@ -96,12 +110,14 @@ C4Component
 
 | Componente | Responsabilidad |
 | --- | --- |
-| CLI | Entrada de terminal, revisión local y comparación de legajos sin secreto |
+| CLI | Entrada de terminal, revisión local, comparación de legajos y registro sin secreto |
 | API HTTP | Secreto, límite de pedidos, errores y las rutas publicadas |
 | Denuncia guiada | Traduce el chat a una revisión y, si no falta nada, arma el legajo |
-| Señales | Arma `senales_para_revision` con la muestra. No cambia el estado ni el CRM |
+| Cliente del CRM | Entrega el legajo, reintenta solo lo transitorio y no da por registrado un rechazo |
+| App del CRM | Proceso del partner simulado. Memoria, tope, 503 y la lista `exigir_ademas` |
+| Señales | Arma `senales_para_revision` con la muestra. No cambia el estado ni el legajo |
 | Revisión | Calcula faltantes y alertas. El estado interno es `completa` o `incompleta` |
 | Normalización | Unifica patentes y fechas antes de comparar |
-| Catálogo | Requisitos por tipo y nombres internos del CRM |
+| Catálogo | Requisitos por tipo, nombres internos del CRM y reglas del simulado |
 | Almacén | Lee y escribe los archivos de muestra |
 | Generador | Arma el lote reproducible |

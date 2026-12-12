@@ -8,6 +8,7 @@
 - [Guion de la demo HO2](demo-ho2.md)
 - [Guion de la demo HO3](demo-ho3.md)
 - [Guion de la demo HO4](demo-ho4.md)
+- [Guion de la demo M3 HO1](demo-m3-ho1.md)
 - [Defensa de 3 minutos](demo-ho4-guion-3min.md)
 - [Escenarios de simulación](../evals/escenarios.md)
 - [Transcripciones HO2](transcripciones-ho2/v1-ataque.md): v1, v2, el imprevisto de Paula y v3

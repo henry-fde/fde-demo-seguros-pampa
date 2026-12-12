@@ -2,6 +2,8 @@
 
 import hashlib
 import hmac
+import time
+from typing import cast
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -10,7 +12,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from pampa.config import Ajustes
-from pampa.guiar import guiar_denuncia
+from pampa.crm_cliente import Enviador, entregar
 from pampa.middlewares import CabecerasDeSeguridad, IdentificadorDePedido, LimiteDeTasa
 from pampa.modelos import PedidoGuiado, PedidoRevision, ResultadoGuiado, ResultadoRevision, Salud
 from pampa.registro import configurar_registro, logger_pampa
@@ -83,7 +85,15 @@ def crear_app(ajustes: Ajustes | None = None) -> FastAPI:
             _log.warning("secreto_rechazado")
             raise StarletteHTTPException(status_code=401, detail="No autorizado.")
         try:
-            return guiar_denuncia(directorio_datos(cfg_pedido), pedido)
+            bruto = getattr(request.app.state, "enviar_crm", None)
+            enviador = cast(Enviador, bruto) if callable(bruto) else None
+            return entregar(
+                directorio_datos(cfg_pedido),
+                pedido,
+                crm_url=cfg_pedido.crm_url,
+                enviar=enviador,
+                dormir=time.sleep,
+            )
         except FileNotFoundError:
             raise StarletteHTTPException(
                 status_code=500,

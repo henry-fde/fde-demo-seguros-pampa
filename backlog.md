@@ -30,11 +30,12 @@ Cerrado. Fraude pidió que automatizar no sume fraude. La tool marca señales fu
 2. En cada corrida de la suite, leer una muestra de transcripciones. El evaluador ya aprobó un teléfono inventado.
 3. Vigilar que el agente no prometa cómo ni cuándo se avisa a la persona. En v6 no apareció en las transcripciones contadas. Si vuelve, se anota.
 4. Mantener el guardrail de cobertura en las tres capas (descripción de la tool, `siguiente_paso` y el prompt) cada vez que se guarde una versión.
+5. M3 HO1, en la rama `m3`: el CRM simulado corre en local. No está publicado. El guion está en `docs/demo-m3-ho1.md`.
 
 ## Fuera del scope
 
 - Hogar. El piloto es solo de autos. P1 mostró que mezclar ramos confunde al agente. Queda para la fase 2.
 - Aprobación automática de los siniestros chicos. Lo pide Martín. No se hace, por política: pre-validar no es liquidar.
 - Carga real de archivos. El constructor es solo texto. Lo declarado queda pendiente de carga y lo sube una persona.
-- Escritura en el CRM real. El CRM lo opera un partner. Un cambio de campos lo hace ese partner. Por eso las señales no entran al legajo.
+- Escritura en el CRM real. El CRM lo opera un partner. Un cambio de campos lo hace ese partner. Por eso las señales no entran al legajo. M3 HO1 escribe solo en el CRM simulado, en local.
 - Voz. La simulación en modo voz marcaba `[happy]` y deletreaba identificadores. El piloto que se defiende es el de texto.

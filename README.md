@@ -10,6 +10,7 @@ La muestra refleja el caso de clase: 2.400 denuncias por mes, 35% completas al p
 - HO2, hecho: denuncia guiada desplegada, agente en Faro (v1, v2 y v3) y tool probada. El guardrail de cobertura está en la tool, en `siguiente_paso` y en el prompt v2.
 - HO3, hecho: suite de 12 simulaciones corrida en Faro. v5 dio 12 de 12 y, al leer las transcripciones, inventó un teléfono. v6 lo corta.
 - HO4, hecho: señales para revisión humana, prompt v5 y guion de 3 minutos ante Martín. El caso limpio del constructor es `POL-YLBC5` con fecha `ayer`. El contraste con señales es `POL-N3W15`. F5, en la v7, pasó: la tool devolvió tres señales y el agente no las mencionó.
+- M3 HO1, en local: el backend registra el legajo en un CRM simulado. Un rechazo queda `no_registrado`. El proceso no está publicado. El guion está en `docs/demo-m3-ho1.md`.
 
 ## Instalación
 
@@ -33,6 +34,7 @@ Local, todas opcionales:
 - `PAMPA_ORIGENES_CORS`
 - `PAMPA_LIMITE_POR_MINUTO`
 - `PAMPA_DIR_DATOS`
+- `CRM_BASE_URL`: dirección del CRM simulado, por ejemplo `http://127.0.0.1:8001`. Si queda vacía, la tool arma el legajo y no lo registra.
 
 La tool, obligatorias para que `POST /api/v1/denuncias/guiada` responda 200:
 
@@ -48,7 +50,9 @@ uv run pampa revisar --todas
 uv run pampa revisar DEN-DOC0Q
 uv run pampa legajo docs/agente/ejemplo-denuncia.json --comparar
 uv run pampa legajo docs/agente/ejemplo-senales.json --comparar
+uv run uvicorn pampa.crm:app --host 127.0.0.1 --port 8001
 uv run uvicorn pampa.api:app --host 127.0.0.1 --port 8000
+uv run pampa registrar docs/agente/ejemplo-denuncia.json
 uv run pytest
 uv run ruff check .
 uv run ruff format --check .
@@ -72,7 +76,7 @@ El servicio ya está publicado y la tool respondió en v1, v2 y v3. El dominio y
 
 ## Arquitectura del POC
 
-El asegurado habla con un agente en el constructor de Faro. El agente llama una sola tool, `POST /api/v1/denuncias/guiada`, en el backend publicado en Railway. El backend lee la muestra de `data/` (pólizas y denuncias ficticias) y devuelve faltantes o un legajo. No escribe en el CRM. Las señales de revisión viajan fuera del legajo.
+El asegurado habla con un agente en el constructor de Faro. El agente llama una sola tool, `POST /api/v1/denuncias/guiada`, en el backend publicado en Railway. Ese servicio sigue siendo el de `main`. En la rama `m3`, si `CRM_BASE_URL` apunta al CRM simulado, el backend registra el legajo ahí. El CRM real del partner sigue sin conexión. Las señales de revisión viajan fuera del legajo.
 
 ## Resultados de la suite
 
@@ -93,6 +97,7 @@ Volver a publicar la imagen para que Faro reciba las señales. Acceso aprobado a
 - [Cómo se corre la demo de HO2](docs/demo-ho2.md)
 - [Cómo se corre la demo de HO3](docs/demo-ho3.md)
 - [Cómo se corre la demo de HO4](docs/demo-ho4.md)
+- [Cómo se corre la demo de M3 HO1](docs/demo-m3-ho1.md)
 - [Guion de 3 minutos](docs/demo-ho4-guion-3min.md)
 - [Escenarios de simulación](evals/escenarios.md)
 - [Textos del agente](docs/agente/prompt-v1.md)

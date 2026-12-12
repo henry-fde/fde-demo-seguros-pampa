@@ -6,7 +6,7 @@ import unicodedata
 from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, timedelta, timezone
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 from pampa.almacen import Almacen, cargar_almacen
 from pampa.catalogo import cargar_campos_crm, cargar_catalogo
@@ -16,6 +16,7 @@ from pampa.modelos import (
     Catalogo,
     Denuncia,
     Documento,
+    DocumentoCargado,
     DocumentoPendiente,
     Faltante,
     FaltanteGuiado,
@@ -96,6 +97,13 @@ FormatoLegajo = Literal["generico", "crm"]
 
 
 @dataclass(frozen=True)
+class _DocDeclarado:
+    tipo: str
+    # None: pendiente de carga. str, aunque esté vacía: el CRM la ve como cargado.
+    referencia: str | None = None
+
+
+@dataclass(frozen=True)
 class _Lectura:
     poliza: Poliza | None
     alertas: tuple[Alerta, ...]
@@ -103,7 +111,7 @@ class _Lectura:
     fecha: str
     relato: str
     tercero: Tercero | None
-    documentos: tuple[str, ...]
+    documentos: tuple[_DocDeclarado, ...]
     formato: FormatoLegajo
     motivo_fecha: str
 
@@ -111,6 +119,36 @@ class _Lectura:
 def guiar_denuncia(directorio: Path, pedido: PedidoGuiado) -> ResultadoGuiado:
     catalogo, campos, almacen = _fuentes(directorio)
     return _armar(pedido, catalogo, campos, almacen)
+
+
+def preparar_registro(
+    directorio: Path, pedido: PedidoGuiado
+) -> tuple[ResultadoGuiado, dict[str, Any] | None]:
+    """Arma la respuesta y, si hay legajo, el cuerpo con nombres del CRM. Un solo id."""
+    catalogo, campos, almacen = _fuentes(directorio)
+    lectura = _leer(pedido, catalogo, almacen)
+    denuncia = _denuncia_sintetica(lectura)
+    resultado = _cerrar(lectura, denuncia, catalogo, campos, almacen)
+    if resultado.legajo is None or lectura.poliza is None:
+        return resultado, None
+    cuerpo = _legajo(
+        replace(lectura, formato="crm"),
+        denuncia,
+        lectura.poliza,
+        _estado_en_legajo(resultado.legajo),
+        campos,
+    )
+    return resultado, serializar_legajo(cuerpo)
+
+
+def serializar_legajo(legajo: dict[str, ValorLegajo]) -> dict[str, Any]:
+    salida: dict[str, Any] = {}
+    for clave, valor in legajo.items():
+        if isinstance(valor, str):
+            salida[clave] = valor
+        else:
+            salida[clave] = [item.model_dump() for item in valor]
+    return salida
 
 
 def comparar_legajos(
@@ -319,17 +357,25 @@ def _formato(valor: str) -> tuple[FormatoLegajo, Alerta | None]:
     )
 
 
-def _documentos(valor: str, catalogo: Catalogo) -> list[str]:
+def _documentos(valor: str, catalogo: Catalogo) -> list[_DocDeclarado]:
     if _ausente(valor):
         return []
     indice = _indice_documentos(catalogo)
-    vistos: list[str] = []
+    vistos: dict[str, _DocDeclarado] = {}
     for parte in valor.split(","):
-        clave = _plegar(parte).replace(" ", "_")
-        codigo = indice.get(clave) or indice.get(_plegar(parte))
-        if codigo is not None and codigo not in vistos:
-            vistos.append(codigo)
-    return vistos
+        bruto = parte.strip()
+        if not bruto or _ausente(bruto):
+            continue
+        tipo_bruto, separador, ref_bruta = bruto.partition(":")
+        clave = _plegar(tipo_bruto).replace(" ", "_")
+        codigo = indice.get(clave) or indice.get(_plegar(tipo_bruto))
+        if codigo is None or codigo in vistos:
+            continue
+        # DEMO: solo las fotos pasan a cargado, y solo si el texto trae referencia.
+        # El resto sigue pendiente. Para rehacerlo en vivo, quita el sufijo :FOTO-.
+        referencia = ref_bruta.strip() if separador and codigo == "fotos_danos" else None
+        vistos[codigo] = _DocDeclarado(codigo, referencia)
+    return list(vistos.values())
 
 
 def _indice_documentos(catalogo: Catalogo) -> dict[str, str]:
@@ -360,7 +406,8 @@ def _tercero(valor: str) -> Tercero | None:
 def _denuncia_sintetica(lectura: _Lectura) -> Denuncia:
     poliza_id = lectura.poliza.numero if lectura.poliza is not None else _POLIZA_AUSENTE
     documentos = [
-        Documento(nombre="declarado", tipo=codigo, fecha="") for codigo in lectura.documentos
+        Documento(nombre="declarado", tipo=declarado.tipo, fecha="")
+        for declarado in lectura.documentos
     ]
     return Denuncia(
         id=_nuevo_id(),
@@ -403,11 +450,18 @@ def _legajo(
 ) -> dict[str, ValorLegajo]:
     # DEMO: formato_legajo "crm" copia los nombres internos de data/campos_crm.yaml.
     # "generico" usa nombres legibles. Para rehacerlo en vivo, cambia formato_legajo.
-    # DEMO: el chat no recibe archivos. Lo declarado queda pendiente de carga.
-    # Para rehacerlo en vivo, cambia la carga de estos documentos.
+    # DEMO: sin referencia, el documento queda pendiente de carga.
+    # fotos_danos:FOTO-XXXXX queda cargado con esa referencia. No inventes una.
     fecha = normalizar_fecha(denuncia.fecha_siniestro)
     tercero = lectura.tercero
-    documentos = [DocumentoPendiente(tipo=codigo) for codigo in lectura.documentos]
+    documentos: list[DocumentoPendiente | DocumentoCargado] = []
+    for declarado in lectura.documentos:
+        if declarado.referencia is None:
+            documentos.append(DocumentoPendiente(tipo=declarado.tipo))
+        else:
+            documentos.append(
+                DocumentoCargado(tipo=declarado.tipo, referencia=declarado.referencia)
+            )
     valores: dict[str, ValorLegajo] = {
         "CLM_ID": denuncia.id,
         "POL_ID": poliza.numero,
@@ -430,6 +484,14 @@ def _legajo(
         )
         salida[clave] = valores[campo.nombre_interno]
     return salida
+
+
+def _estado_en_legajo(legajo: dict[str, ValorLegajo]) -> str:
+    for clave in ("EST_LEG", "estado_del_legajo"):
+        valor = legajo.get(clave)
+        if isinstance(valor, str):
+            return valor
+    return "completa"
 
 
 def _ausente(valor: str) -> bool:

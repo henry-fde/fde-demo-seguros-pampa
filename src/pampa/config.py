@@ -1,5 +1,7 @@
 """Ajustes leídos del entorno. Ningún secreto vive en el código."""
 
+from urllib.parse import urlparse
+
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -27,6 +29,8 @@ class Ajustes(BaseSettings):
         validation_alias="TOOL_SECRET_HEADER",
     )
     tool_secret: str = Field(default="", validation_alias="TOOL_SECRET")
+    # El prefijo PAMPA_ no aplica al alias. Vacío: la tool arma el legajo y no llama al CRM.
+    crm_url: str = Field(default="", validation_alias="CRM_BASE_URL")
 
     @field_validator("entorno")
     @classmethod
@@ -42,6 +46,19 @@ class Ajustes(BaseSettings):
         if normalizado not in {"DEBUG", "INFO", "WARNING", "ERROR"}:
             raise ValueError("PAMPA_NIVEL_LOG no es un nivel válido.")
         return normalizado
+
+    @field_validator("crm_url")
+    @classmethod
+    def crm_sin_credenciales(cls, valor: str) -> str:
+        texto = valor.strip().rstrip("/")
+        if not texto:
+            return ""
+        partes = urlparse(texto)
+        if partes.scheme not in {"http", "https"} or partes.hostname is None:
+            raise ValueError("CRM_BASE_URL tiene que ser una URL http o https.")
+        if partes.username is not None or partes.password is not None:
+            raise ValueError("CRM_BASE_URL no puede traer usuario ni contraseña.")
+        return texto
 
     def origenes(self) -> list[str]:
         lista = [parte.strip() for parte in self.origenes_cors.split(",") if parte.strip()]

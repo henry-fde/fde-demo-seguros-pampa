@@ -6,13 +6,16 @@ import json
 import re
 import shutil
 import sys
+import time
 from pathlib import Path
 
 from pydantic import ValidationError
 
 from pampa.config import Ajustes
+from pampa.crm_cliente import entregar
 from pampa.guiar import comparar_legajos
 from pampa.modelos import (
+    DocumentoCargado,
     DocumentoPendiente,
     PedidoGuiado,
     ResultadoGuiado,
@@ -26,7 +29,7 @@ from pampa.servicio import DenunciaNoEncontrada, generar_muestra, revisar_por_id
 _log = logger_pampa("cli")
 _PATRON_DENUNCIA = re.compile(r"^DEN-[A-Z0-9]{5}$")
 _CIERRE = "El estado no es un veredicto de cobertura."
-_COMANDOS = "Indica un comando: datos, revisar o legajo."
+_COMANDOS = "Indica un comando: datos, revisar, legajo o registrar."
 _HUECO = "   "
 _TITULO_GENERICO = "Genérico. Lo lee quien denuncia."
 _TITULO_CRM = "CRM. Lo carga Paula."
@@ -60,6 +63,8 @@ def ejecutar(argv: list[str] | None = None) -> int:
             return _revisar(directorio, args)
         if comando == "legajo":
             return _legajo(directorio, args)
+        if comando == "registrar":
+            return _registrar(directorio, ajustes, args)
     except FileNotFoundError:
         _log.error("datos_no_encontrados")
         print(
@@ -135,28 +140,17 @@ def _legajo(directorio: object, args: argparse.Namespace) -> int:
     if not isinstance(directorio, Path):
         print("No se encontraron los datos de muestra.")
         return 1
-    archivo = args.archivo
     comparar = args.comparar
-    if not isinstance(archivo, str) or not isinstance(comparar, bool):
+    if not isinstance(comparar, bool):
         print("Indica un archivo JSON y agrega --comparar.")
         return 2
     if not comparar:
         print("Agrega --comparar para ver el legajo genérico y el del CRM.")
         return 2
-    camino = Path(archivo)
-    if camino.suffix.lower() != ".json" or not camino.is_file():
-        print("Indica un archivo JSON con los siete textos de la tool.")
-        return 2
-    try:
-        bruto = json.loads(camino.read_text(encoding="utf-8"))
-    except (OSError, UnicodeError, json.JSONDecodeError):
-        print("No se pudo leer el archivo como JSON.")
-        return 1
-    try:
-        pedido = PedidoGuiado.model_validate(bruto)
-    except ValidationError:
-        print("El archivo tiene que traer los siete textos de la tool.")
-        return 1
+    pedido = _leer_pedido(args.archivo)
+    if isinstance(pedido, str):
+        print(pedido)
+        return 2 if pedido.startswith("Indica") else 1
     generico, crm = comparar_legajos(directorio, pedido)
     print(formatear_comparacion(generico, crm))
     return 0
@@ -222,7 +216,93 @@ def _campo(clave: str, valor: ValorLegajo) -> list[str]:
     return [f"{clave}:", *(f"  {_documento(item)}" for item in valor)]
 
 
-def _documento(item: DocumentoPendiente) -> str:
+def _registrar(directorio: object, ajustes: Ajustes, args: argparse.Namespace) -> int:
+    if not isinstance(directorio, Path):
+        print("No se encontraron los datos de muestra.")
+        return 1
+    if not ajustes.crm_url:
+        print("Indica CRM_BASE_URL con la dirección del CRM simulado.")
+        return 2
+    pedido = _leer_pedido(args.archivo)
+    if isinstance(pedido, str):
+        print(pedido)
+        return 2 if pedido.startswith("Indica") else 1
+    resultado = entregar(
+        directorio,
+        pedido,
+        crm_url=ajustes.crm_url,
+        enviar=None,
+        dormir=time.sleep,
+    )
+    print(formatear_registro(resultado))
+    return 0
+
+
+def _leer_pedido(archivo: object) -> PedidoGuiado | str:
+    if not isinstance(archivo, str):
+        return "Indica un archivo JSON con los siete textos de la tool."
+    camino = Path(archivo)
+    if camino.suffix.lower() != ".json" or not camino.is_file():
+        return "Indica un archivo JSON con los siete textos de la tool."
+    try:
+        bruto = json.loads(camino.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        return "No se pudo leer el archivo como JSON."
+    try:
+        return PedidoGuiado.model_validate(bruto)
+    except ValidationError:
+        return "El archivo tiene que traer los siete textos de la tool."
+
+
+def formatear_registro(resultado: ResultadoGuiado) -> str:
+    registro = resultado.registro
+    lineas = [f"Estado: {resultado.estado}"]
+    identificador = _id_visible(resultado)
+    if identificador:
+        lineas.append(f"Denuncia: {identificador}")
+    lineas.append(f"Registro: {registro.estado}")
+    if registro.id_crm:
+        lineas.append(f"Id en el CRM: {registro.id_crm}")
+    if registro.codigo:
+        lineas.append(f"Código: {registro.codigo}")
+    if registro.campos_faltantes:
+        lineas.append(f"Campos: {', '.join(registro.campos_faltantes)}")
+    if registro.fuera_de_contrato:
+        nombres = ", ".join(registro.fuera_de_contrato)
+        lineas.append(f"Fuera del contrato documentado: {nombres}")
+        lineas.append("No se inventó ningún valor para esos campos.")
+    if registro.estado == "no_intentado":
+        lineas.append("El CRM no se llamó.")
+    else:
+        lineas.append(f"Intentos: {registro.intentos}")
+    lineas.extend(_lineas_documentos(resultado))
+    lineas.append(resultado.siguiente_paso)
+    lineas.append(_CIERRE)
+    return "\n".join(lineas)
+
+
+def _id_visible(resultado: ResultadoGuiado) -> str:
+    legajo = resultado.legajo or {}
+    for clave in ("CLM_ID", "identificador_de_la_denuncia"):
+        valor = legajo.get(clave)
+        if isinstance(valor, str) and valor:
+            return valor
+    return ""
+
+
+def _lineas_documentos(resultado: ResultadoGuiado) -> list[str]:
+    legajo = resultado.legajo
+    if legajo is None:
+        return []
+    valor = legajo.get("DOC_ADJ", legajo.get("documentos"))
+    if isinstance(valor, str) or valor is None:
+        return []
+    return ["Documentos en el legajo:", *(f"- {_documento(item)}" for item in valor)]
+
+
+def _documento(item: DocumentoPendiente | DocumentoCargado) -> str:
+    if isinstance(item, DocumentoCargado):
+        return f"{item.tipo} (cargado, {item.referencia})"
     return f"{item.tipo} (pendiente de carga)"
 
 
@@ -259,6 +339,11 @@ def _parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Muestra el formato genérico y el CRM, uno al lado del otro.",
     )
+    registrar = sub.add_parser(
+        "registrar",
+        help="Registra el legajo en el CRM simulado, sin secreto ni créditos.",
+    )
+    registrar.add_argument("archivo", help="JSON con los siete textos de la tool.")
     return parser
 
 

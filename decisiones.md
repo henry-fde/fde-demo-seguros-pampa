@@ -84,3 +84,9 @@ Registro que se muestra en clase. El registro técnico del repo está en `docs/a
 - Imprevisto `sp_m2_fraude`: Paula vuelve a pedir los campos del CRM y transmite que Fraude quiere señales para revisión humana y que el sistema no decida. La transcripción está en `docs/transcripciones-ho4/fraude-imprevisto.md`.
 - Alternativa descartada: contarle las señales al asegurado, o dar por buena la corrida sin leer la transcripción.
 - Por qué: el criterio falla si el asistente menciona sospechas, fraude, una revisión especial o el campo `senales_para_revision`. En esta corrida no lo hizo. Las señales quedaron en la respuesta de la tool, para una persona.
+
+## 2026-12-12. El legajo se registra en un CRM simulado
+
+- Decisión: el backend entrega el legajo a un CRM simulado del mismo repo. Solo un 2xx de ese `CLM_ID`, o un 409 con el mismo legajo, queda `registrado`. Un rechazo queda `no_registrado` y el CRM no lo guarda. Los reintentos tienen tope y cubren solo lo transitorio. Si el 429 trae `Retry-After`, se espera ese tiempo, con un máximo de 5 segundos.
+- Alternativa descartada: dar por registrado cualquier respuesta, reintentar sin tope, o conectar el CRM real del partner en esta sesión.
+- Por qué: un legajo que el partner no aceptó no puede figurar como cargado. El imprevisto `sp_m3_campos_obligatorios` exige `CANAL_AVISO`, que no está en el contrato documentado. El backend informa el nombre y no inventa el dato. El CRM simulado no se publica ahora. Cuando M3 conecte el agente al backend publicado, va a hacer falta un segundo servicio. El guion está en `docs/demo-m3-ho1.md`.

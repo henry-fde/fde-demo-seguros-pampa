@@ -20,7 +20,7 @@ El piloto es solo de autos.
 
 - Textos en español neutro, de tú.
 - Datos ficticios. Serie de patentes `QQ` y `RR`. Titulares «Titular ficticio NN». Sin DNI, sin direcciones y sin nombres reales.
-- Identificadores públicos no secuenciales: `DEN-XXXXX` y `POL-XXXXX`.
+- Identificadores públicos no secuenciales: `DEN-XXXXX`, `POL-XXXXX` y `CRM-XXXXX`.
 - Un atajo lleva `# ponytail: [camino de mejora]`. Si además se puede rehacer en vivo, lleva `# DEMO:`.
 - Nada de `print` fuera de la salida final de la CLI.
 - El log es JSON a stderr. No registres relatos, nombres ni patentes.
@@ -35,10 +35,12 @@ uv sync
 uv run pampa datos
 uv run pampa revisar --todas
 uv run pampa revisar DEN-DOC0Q
+uv run uvicorn pampa.crm:app --host 127.0.0.1 --port 8001
 uv run uvicorn pampa.api:app --host 127.0.0.1 --port 8000
+uv run pampa registrar docs/agente/ejemplo-denuncia.json
 uv run pytest
 uv run ruff check .
 uv run mypy src tests
 ```
 
-La revisión lee `data/documentos_por_tipo.yaml` en cada corrida. Ahí cambias qué documentos pide cada tipo.
+La revisión lee `data/documentos_por_tipo.yaml` en cada corrida. Ahí cambias qué documentos pide cada tipo. El CRM simulado relee `data/crm_simulado.yaml` en cada pedido. `pampa registrar` necesita `CRM_BASE_URL`. El CRM y la API van en dos terminales distintas.

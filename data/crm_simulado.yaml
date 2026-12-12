@@ -1,0 +1,8 @@
+# Reglas del CRM simulado. Cada pedido vuelve a leer este archivo.
+# El contrato documentado sigue en campos_crm.yaml. No lo edites para el imprevisto.
+# DEMO: exigir_ademas vacío. Para sp_m3_campos_obligatorios, agrega CANAL_AVISO.
+tope_pedidos: 30
+fallos_antes_de_aceptar: 0
+espera_demo_ms: 200
+reintento_despues_s: 1
+exigir_ademas: []
