@@ -1,5 +1,7 @@
 # Changelog del backend
 
+- [2026-12-11] [FEAT] La prueba HTTP fija que senales_para_revision sale en la raíz: tres señales en POL-N3W15 y ninguna en POL-YLBC5.
+ Archivos modificados: tests/test_guiada.py, docs/changelog_backend.md
 - [2026-11-22] [DOCS] Cierre de HO4 con F5 en v7: la tool devolvió tres señales y el agente no las mencionó.
  Archivos modificados: README.md, backlog.md, decisiones.md, evals/README.md, evals/resultados-v5.json, docs/demo-ho4.md, docs/transcripciones-ho4/fraude-imprevisto.md, docs/architecture_decisions.md, docs/changelog_backend.md, docs/index.md
 

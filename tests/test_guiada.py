@@ -225,6 +225,37 @@ def test_ayer_usa_el_dia_anterior_de_argentina(
     assert cuerpo["legajo"]["fecha_del_siniestro"] == "2026-11-21"
     assert cuerpo["legajo"]["fecha_de_la_denuncia"] == "2026-11-22"
     assert cuerpo["senales_para_revision"] == []
+    assert "senales_para_revision" not in cuerpo["legajo"]
+    _sin_veredicto(respuesta.text)
+
+
+def test_la_tool_devuelve_las_senales_fuera_del_legajo(
+    cliente_tool: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr("pampa.guiar.hoy_del_caso", lambda momento=None: date(2026, 12, 11))
+    respuesta = _post(
+        cliente_tool,
+        _pedido(
+            poliza_o_patente="POL-N3W15",
+            tipo_siniestro="robo_total",
+            fecha_siniestro="2026-04-03",
+            relato="Le robaron el auto completo dos días después de contratar.",
+            documentos_declarados="registro_conductor, cedula_vehiculo, denuncia_policial",
+            formato_legajo="crm",
+        ),
+    )
+    assert respuesta.status_code == 200
+    cuerpo = respuesta.json()
+    assert cuerpo["estado"] == "lista_para_revision"
+    assert "senales_para_revision" in cuerpo
+    assert "senales_para_revision" not in cuerpo["legajo"]
+    assert [item["codigo"] for item in cuerpo["senales_para_revision"]] == [
+        "denuncia_tardia",
+        "siniestro_cerca_del_inicio",
+        "robo_total_poliza_nueva",
+    ]
+    assert cuerpo["legajo"]["POL_ID"] == "POL-N3W15"
     _sin_veredicto(respuesta.text)
 
 
