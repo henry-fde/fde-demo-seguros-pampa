@@ -1,12 +1,35 @@
 """Contrato HTTP del slice local."""
 
+from pathlib import Path
+
 from fastapi.testclient import TestClient
+from pytest import MonkeyPatch
 
 from pampa.almacen import cargar_almacen
 from pampa.api import crear_app
 from pampa.config import Ajustes
 from pampa.generar import ID_DOCUMENTO_VACIO, ID_FECHAS_INVERTIDAS
 from tests.fabrica import DATOS, PROHIBIDO
+
+
+def test_una_linea_vacia_en_env_usa_el_default(tmp_path: Path, monkeypatch: MonkeyPatch) -> None:
+    ruta = tmp_path / ".env"
+    ruta.write_text(
+        "PAMPA_ENTORNO=\nPAMPA_NIVEL_LOG=\nPAMPA_LIMITE_POR_MINUTO=\nPAMPA_ORIGENES_CORS=\n",
+        encoding="utf-8",
+    )
+    for nombre in (
+        "PAMPA_ENTORNO",
+        "PAMPA_NIVEL_LOG",
+        "PAMPA_LIMITE_POR_MINUTO",
+        "PAMPA_ORIGENES_CORS",
+    ):
+        monkeypatch.delenv(nombre, raising=False)
+    cfg = Ajustes(_env_file=ruta)
+    assert cfg.entorno == "local"
+    assert cfg.nivel_log == "INFO"
+    assert cfg.limite_por_minuto == 60
+    assert cfg.origenes() == ["http://127.0.0.1:8000", "http://localhost:8000"]
 
 
 def test_revisar_por_id(cliente: TestClient) -> None:

@@ -4,7 +4,7 @@ Identidad y secretos. Un liquidador autenticado ve el legajo. El secreto de la t
 
 El secreto de la tool es la credencial de la máquina, la que Faro manda en el encabezado. El client secret de Keycloak es otra credencial: con ella el liquidador pide su token. No se sustituyen.
 
-Pedir el token con usuario y contraseña (Direct Access Grants) es un atajo de la demo. Un SSO real usa el flujo del navegador.
+Pedir el token con usuario y contraseña (Direct Access Grants) es un atajo de la demo. Un SSO real usa el flujo del navegador. En el cliente `pampa-liquidadores` ese flujo está apagado, así que la clase usa el atajo.
 
 Esta sesión se repite con la línea de comandos y con pytest. No usa Faro y no gasta créditos. No toques `main` ni las etiquetas. El servicio que Faro usa hoy sigue siendo el de `main`: en la clase no cambies el `TOOL_SECRET` de ese servicio.
 
@@ -14,7 +14,7 @@ La configuración de Keycloak vive en el repo `fde-energia-litoral` (en esta má
 
 Cuando ese servicio ya está publicado, el issuer es `https://<host>/realms/seguros-pampa`. La clave de administrador queda en las variables del servicio de Keycloak. No la escribas en el repo ni en pantalla.
 
-En el realm hay dos usuarios ficticios. `liquidador.ficticio.01` tiene el rol `liquidador`. `consulta.ficticia.01` no lo tiene. Las contraseñas salen del panel y se cargan en la terminal, en `LIQUIDADOR_DEMO_PASSWORD` y `CONSULTA_DEMO_PASSWORD`. La API no lee esas dos variables.
+En el realm hay dos usuarios ficticios. `rita.molina` tiene el rol `liquidador`. `teo.paz` no lo tiene. En el panel, la clave de la primera es `KC_PAMPA_CLAVE_CON_ROL` y la de la segunda es `KC_PAMPA_CLAVE_SIN_ROL`. El client secret del cliente es `KC_PAMPA_LIQUIDADORES_SECRET`. Esas tres se copian a la terminal, en `LIQUIDADOR_DEMO_PASSWORD`, `CONSULTA_DEMO_PASSWORD` y `PAMPA_OIDC_CLIENT_SECRET`. La API no lee las dos contraseñas.
 
 ## Tres terminales
 
@@ -69,7 +69,7 @@ $pedido = @{
   grant_type = "password"
   client_id = "pampa-liquidadores"
   client_secret = $env:PAMPA_OIDC_CLIENT_SECRET
-  username = "liquidador.ficticio.01"
+  username = "rita.molina"
   password = $env:LIQUIDADOR_DEMO_PASSWORD
 }
 $respuesta = Invoke-RestMethod -Method Post -Uri "$($env:PAMPA_OIDC_ISSUER)/protocol/openid-connect/token" -ContentType "application/x-www-form-urlencoded" -Body $pedido
@@ -79,7 +79,7 @@ Invoke-RestMethod -Uri http://127.0.0.1:8000/api/v1/legajos/DEN-XXXXX -Headers @
 
 Ahí está el legajo, con su `id_crm`. Cualquier usuario con el rol `liquidador` ve cualquier legajo de la muestra.
 
-4. Repite el pedido con `consulta.ficticia.01` y `CONSULTA_DEMO_PASSWORD`. El `GET` con ese token responde 403, “No tienes permiso para ver este legajo.”.
+4. Repite el pedido con `teo.paz` y `CONSULTA_DEMO_PASSWORD`. El `GET` con ese token responde 403, “No tienes permiso para ver este legajo.”.
 
 5. La rotación local del secreto de la tool. Abre `data/secretos_tool.yaml`. En `activos` están `secreto-demo-alfa` y `secreto-demo-beta`. Con el mismo cuerpo de `docs/agente/ejemplo-denuncia.json`, las dos llamadas entran:
 
@@ -104,7 +104,7 @@ Invoke-RestMethod -Method Post -Uri "$($env:PAMPA_OIDC_ISSUER)/protocol/openid-c
 Invoke-RestMethod -Uri http://127.0.0.1:8000/api/v1/legajos/DEN-XXXXX -Headers @{ Authorization = "Bearer $token" }
 ```
 
-La llamada siguiente responde 401. En la consola de Keycloak, cerrar las sesiones de `liquidador.ficticio.01` es el mismo gesto para una persona. La API vuelve a preguntar en cada llamada. No hace falta reiniciarla.
+La llamada siguiente responde 401. En la consola de Keycloak, cerrar las sesiones de `rita.molina` es el mismo gesto para una persona. La API vuelve a preguntar en cada llamada. No hace falta reiniciarla.
 
 7. El error, en vivo. En `src/pampa/identidad.py`, línea 104, cambia `autorizar_defensivo` por `autorizar_ingenuo`. Reinicia la terminal 2. Pide un token nuevo, mira el legajo una vez y después revócalo como en el paso 6. La llamada siguiente sigue entrando: el proceso se quedó con el token que ya había aceptado. Con el YAML pasa lo mismo: una llamada con alfa entra, quitas alfa del archivo y la llamada siguiente con alfa sigue entrando.
 

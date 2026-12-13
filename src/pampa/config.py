@@ -15,6 +15,8 @@ class Ajustes(BaseSettings):
         env_prefix_target="variable",
         env_file=".env",
         env_file_encoding="utf-8",
+        # Una línea vacía en .env no pisa el default. El ejemplo trae varias así.
+        env_ignore_empty=True,
         extra="ignore",
         populate_by_name=True,
     )
