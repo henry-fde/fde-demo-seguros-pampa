@@ -8,7 +8,7 @@ Este repo es material de clase. Además de la lista blanca de `AGENTS.md`, se ve
 - `decisiones.md`
 - `backlog.md`
 - `docs/plan-sprint.md`
-- `docs/demo-ho1.md`, `docs/demo-ho2.md` y los `docs/demo-hoN.md` de las sesiones que sigan, incluido `docs/demo-ho4-guion-3min.md` y `docs/demo-m3-ho1.md`
+- `docs/demo-ho1.md`, `docs/demo-ho2.md` y los `docs/demo-hoN.md` de las sesiones que sigan, incluido `docs/demo-ho4-guion-3min.md`, `docs/demo-m3-ho1.md` y `docs/demo-m3-ho2.md`
 - `docs/agente/`: textos que se pegan en el constructor de Faro, y `ejemplo-denuncia.json` para la comparación en clase
 - `docs/transcripciones-ho2/`: lo que dijo el agente en Faro y el imprevisto de Paula
 - `docs/transcripciones-ho4/`: el imprevisto de Fraude
@@ -39,7 +39,7 @@ Atajos de datos e interfaz, alcance de autos, veredicto prohibido y secreto fuer
 
 - `POST /api/v1/denuncias/guiada` exige `TOOL_SECRET_HEADER` y `TOOL_SECRET`, leídos con `BaseSettings` y sin prefijo `PAMPA_`. Si el nombre no está en el entorno, el encabezado es `x-faro-tool-secret`. El valor va en crudo, sin Bearer. La comparación usa `hmac.compare_digest` sobre la huella SHA-256. Si el secreto no está configurado, nadie pasa.
 - El cuerpo de la tool son siete textos obligatorios. El constructor no manda listas ni objetos. La lectura está marcada con `# DEMO:` en `src/pampa/guiar.py`.
-- Con `PAMPA_ENTORNO=produccion` el proceso solo registra la tool y `GET /api/v1/salud`. La revisión de HO1 queda en local y sin secreto. No hay CORS en producción: Faro llama desde su servidor. El esquema OpenAPI tampoco se publica ahí.
+- Con `PAMPA_ENTORNO=produccion` el proceso registra la tool, `GET /api/v1/salud` y, desde M3 HO2, `GET /api/v1/legajos/{id}`. La revisión de HO1 queda en local y sin secreto. No hay CORS en producción: Faro llama desde su servidor. El esquema OpenAPI tampoco se publica ahí.
 - La fecha de la denuncia guiada es el día en America/Argentina/Buenos_Aires (UTC-3, sin horario de verano). Un servidor en UTC adelanta ese día después de las 21:00 de Argentina. No se le pide al asegurado.
 - La tool lee la fecha del siniestro como la dice una persona. Si falta el año, no lo inventa. La decisión está marcada con `# DEMO:` en `src/pampa/normalizar.py`.
 - El estado de la tool es `incompleta` o `lista_para_revision`. Dentro del legajo, `EST_LEG` sigue siendo `completa` o `incompleta`. Ninguno de los dos es un veredicto.
@@ -74,3 +74,18 @@ Atajos de datos e interfaz, alcance de autos, veredicto prohibido y secreto fuer
 - El imprevisto `sp_m3_campos_obligatorios` se activa agregando `CANAL_AVISO` en `exigir_ademas`. El YAML se relee en cada pedido. El backend repite el nombre, lo marca fuera del contrato documentado y no inventa el valor.
 - `fotos_danos:FOTO-XXXXX` queda `cargado` con esa referencia. Sin referencia, el documento sigue `pendiente_de_carga`. Una referencia que no cumple `FOTO-` y cinco caracteres no se guarda.
 - El log anota estado, intentos y código. No anota relato, nombres ni patentes.
+
+## M3 HO2. Identidad y secretos
+
+Implementada en este repo el 2026-12-12. La configuración de Keycloak queda pendiente en `fde-energia-litoral` (carpeta local `kit-energia-del-litoral`), rama `m3`, como tarea aparte.
+
+- Keycloak es el segundo servicio del proyecto SIGEC. Licencia Apache 2.0. Este repo solo es cliente. El realm de la demo es `seguros-pampa`, con un cliente: `pampa-liquidadores`. Los clientes `fde-c1-equipo-1` a `fde-c1-equipo-4` van en el realm `energia-litoral`, no en este.
+- El secreto de la tool y el client secret de Keycloak son credenciales distintas. La primera autentica a la máquina. El segundo sirve para que la API pregunte si el token de una persona sigue vigente.
+- `GET /api/v1/legajos/{id}` exige un Bearer. En cada llamada la API pregunta al endpoint de introspección. Hace falta issuer, cliente y client secret. Si falta alguno, o si Keycloak no responde, la respuesta es 401. Un token activo sin el rol `liquidador`, o de otro cliente, responde 403. Un issuer distinto responde 401. El rol se lee de `realm_access.roles`.
+- Pedir el token con usuario y contraseña (Direct Access Grants) es un atajo de la demo. Un SSO real usa el flujo del navegador. El registro de clase está en `decisiones.md`, entrada del 2026-12-12.
+- En local, `data/secretos_tool.yaml` se relee en cada llamada y suma sus valores a `TOOL_SECRET`. Con `PAMPA_ENTORNO=produccion` ese archivo no se lee, aunque viaje en la imagen. En el servicio publicado, `TOOL_SECRET` puede traer el valor viejo y el nuevo separados por una coma. Guardar la variable reinicia el proceso. Después queda solo el nuevo.
+- `autorizar_ingenuo` guarda la primera lista de secretos y cada token que ya pasó. No es el camino por defecto. La marca `# DEMO:` de `autorizar` cambia la llamada. Las pruebas cubren las dos versiones con un consultor falso: no hace falta el Keycloak publicado.
+- Cualquier liquidador del realm ve cualquier legajo de la muestra. Asignar un legajo a una persona queda marcado en `src/pampa/api.py`.
+- El `GET` del CRM simulado, en el puerto 8001, sigue abierto: es el partner de HO1. El liquidador entra por la API.
+- El log anota el motivo (`secreto_rechazado`, `identidad_rechazada`). No anota el secreto, el token, el client secret, el relato ni la patente.
+- No se sumó una dependencia. La introspección usa `urllib`, igual que el cliente del CRM.

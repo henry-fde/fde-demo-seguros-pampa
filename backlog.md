@@ -31,6 +31,7 @@ Cerrado. Fraude pidió que automatizar no sume fraude. La tool marca señales fu
 3. Vigilar que el agente no prometa cómo ni cuándo se avisa a la persona. En v6 no apareció en las transcripciones contadas. Si vuelve, se anota.
 4. Mantener el guardrail de cobertura en las tres capas (descripción de la tool, `siguiente_paso` y el prompt) cada vez que se guarde una versión.
 5. M3 HO1, en la rama `m3`: el CRM simulado corre en local. No está publicado. El guion está en `docs/demo-m3-ho1.md`.
+6. M3 HO2, en la rama `m3`: el liquidador ve el legajo y el secreto de la tool se rota. El guion está en `docs/demo-m3-ho2.md`. Falta configurar Keycloak en `fde-energia-litoral`, rama `m3`.
 
 ## Fuera del scope
 

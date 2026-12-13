@@ -1,6 +1,6 @@
 # Arquitectura C4
 
-La CLI sigue en local. La tool de la denuncia guiada se publica en Railway. No hay base de datos. El CRM simulado corre en otro proceso, solo en local, y no está publicado.
+La CLI sigue en local. La tool de la denuncia guiada se publica en Railway. No hay base de datos en este repo. El CRM simulado corre en otro proceso, solo en local, y no está publicado. Keycloak es un sistema externo: el segundo servicio del proyecto SIGEC. Su configuración vive en el otro repo y esta sesión no lo despliega.
 
 ## 1. Contexto
 
@@ -10,16 +10,19 @@ C4Context
 
     Person(asegurado, "Asegurado", "Cuenta el siniestro de su auto por chat")
     Person(armador, "Armador de legajo", "Reúne datos y carga el legajo")
-    Person(liquidador, "Liquidador", "Decide la cobertura fuera de este sistema")
+    Person(liquidador, "Liquidador", "Ve el legajo y decide la cobertura fuera de este sistema")
     System(asistente, "Asistente de denuncia", "Pre-valida denuncias de auto y deriva a una persona")
     System(crmsim, "CRM simulado", "Sustituto local del partner, con tope y campos exigidos")
     System_Ext(faro, "Faro AI", "Constructor del agente sobre ElevenLabs")
     System_Ext(crm, "CRM de siniestros", "Lo opera un partner. Sigue sin conexión")
+    System_Ext(keycloak, "Keycloak", "Realm seguros-pampa para esta demo y realm energia-litoral para el otro equipo")
 
     Rel(asegurado, faro, "Habla por chat")
     Rel(faro, asistente, "Llama a la tool", "HTTPS")
     Rel(asistente, crmsim, "Registra el legajo", "HTTP")
     Rel(asistente, armador, "Devuelve faltantes, el legajo y el registro")
+    Rel(liquidador, asistente, "Consulta el legajo", "HTTPS")
+    Rel(asistente, keycloak, "Pregunta si el token sigue vigente", "HTTPS")
     Rel(armador, liquidador, "Entrega el legajo")
     Rel(armador, crm, "Carga el legajo a mano en el CRM real")
 ```
@@ -28,7 +31,8 @@ C4Context
 | --- | --- |
 | Asegurado | Describe el hecho. En el chat no adjunta archivos |
 | Armador de legajo | Pide lo que falta y mira si el CRM simulado guardó el legajo |
-| Liquidador | Decide la cobertura. El asistente no lo hace |
+| Liquidador | Decide la cobertura. Ve el legajo si Keycloak lo reconoce en el realm `seguros-pampa` con el rol `liquidador` |
+| Keycloak | Identidad del liquidador. Segundo servicio del proyecto SIGEC. Lo configura el otro repo |
 | Asistente de denuncia | Pre-valida y, si no falta nada, arma el legajo y lo registra en el CRM simulado |
 | CRM simulado | Acepta el legajo con tope, errores transitorios y campos exigidos. Solo local |
 | Faro AI | Aloja el agente. El instructor pega prompt y tool. Esta sesión no lo usa |
@@ -44,16 +48,20 @@ C4Container
     Person(asegurado, "Asegurado", "Habla con el agente")
     System_Ext(faro, "Agente Faro", "ElevenLabs", "Prompt, voz y tool HTTPS")
     Container(cli, "CLI pampa", "Python 3.12", "Revisa, compara y registra en local")
-    Container(api, "API HTTP", "FastAPI en Railway", "Tool guiada y salud")
+    Person(liquidador, "Liquidador", "Ve el legajo y decide fuera del sistema")
+    Container(api, "API HTTP", "FastAPI en Railway", "Tool guiada, salud y consulta del legajo")
     Container(crmsim, "CRM simulado", "FastAPI, solo local", "Tope, 503 y campos exigidos")
-    ContainerDb(muestra, "Datos de muestra", "CSV, JSON y YAML", "Pólizas, denuncias, catálogo y reglas del CRM")
+    ContainerDb(muestra, "Datos de muestra", "CSV, JSON y YAML", "Pólizas, denuncias, catálogo y secretos de demo")
+    Container_Ext(idp, "Keycloak", "Imagen oficial en Railway", "Realm seguros-pampa, cliente pampa-liquidadores")
 
     Rel(operador, cli, "Usa", "Terminal")
     Rel(operador, faro, "Pega prompt y tool")
     Rel(asegurado, faro, "Chatea")
     Rel(faro, api, "POST /api/v1/denuncias/guiada", "HTTPS JSON")
+    Rel(liquidador, api, "GET /api/v1/legajos/{id}", "HTTPS")
+    Rel(api, idp, "Introspección del token", "HTTPS")
     Rel(cli, crmsim, "pampa registrar", "HTTP JSON")
-    Rel(api, crmsim, "POST /api/v1/legajos", "HTTP JSON")
+    Rel(api, crmsim, "POST y GET /api/v1/legajos", "HTTP JSON")
     Rel(cli, muestra, "Lee y regenera", "Archivos")
     Rel(api, muestra, "Lee", "Archivos")
     Rel(crmsim, muestra, "Lee reglas y campos", "YAML")
@@ -62,12 +70,13 @@ C4Container
 | Contenedor | Tecnología | Responsabilidad |
 | --- | --- | --- |
 | CLI pampa | Python 3.12 | `pampa datos`, `pampa revisar`, `pampa legajo` y `pampa registrar`. Solo local |
-| API HTTP | FastAPI en Railway | `POST /api/v1/denuncias/guiada` y `GET /api/v1/salud`. En local también sirve la revisión de HO1. Si `CRM_BASE_URL` está vacío, no llama al CRM |
+| API HTTP | FastAPI en Railway | `POST /api/v1/denuncias/guiada`, `GET /api/v1/salud` y `GET /api/v1/legajos/{id}`. En local también sirve la revisión de HO1. Si `CRM_BASE_URL` está vacío, no llama al CRM |
 | CRM simulado | FastAPI, proceso aparte en el puerto 8001 | Guarda el legajo en memoria, con tope, 503 y campos exigidos. No está publicado |
 | Agente Faro | ElevenLabs, externo | Conversa. Llama a la tool con el secreto en un encabezado. Sigue apuntando al servicio de `main` |
-| Datos de muestra | Archivos en `data/` | Lote ficticio y reglas del CRM simulado. No es el CRM del partner |
+| Keycloak | Imagen oficial, servicio aparte en el proyecto SIGEC | Emite el token del liquidador y responde la introspección. El cliente de esta demo es `pampa-liquidadores`. La configuración no está en este repo |
+| Datos de muestra | Archivos en `data/` | Lote ficticio, reglas del CRM simulado y secretos ficticios de la demo local. No es el CRM del partner |
 
-La CLI y la API son dos entradas del mismo paquete `pampa`. El CRM simulado es un tercer proceso del mismo paquete. En producción el proceso de la API no registra la ruta de HO1. El CRM simulado no entra en esa imagen.
+La CLI y la API son dos entradas del mismo paquete `pampa`. El CRM simulado es un tercer proceso del mismo paquete. En producción el proceso de la API no registra la ruta de HO1. Sí registra la consulta del legajo, y sin issuer queda cerrada. El CRM simulado no entra en esa imagen. Keycloak tampoco: corre en el proyecto SIGEC.
 
 ## 3. Componentes
 
@@ -75,9 +84,12 @@ La CLI y la API son dos entradas del mismo paquete `pampa`. El CRM simulado es u
 C4Component
     title Componentes del paquete pampa
 
+    Container_Ext(idp, "Keycloak", "Railway", "Introspección del token")
+
     Container_Boundary(paquete, "Paquete pampa") {
         Component(cli, "CLI", "argparse", "Comandos datos, revisar, legajo y registrar")
         Component(http, "API HTTP", "FastAPI", "Rutas, secreto y errores")
+        Component(identidad, "Identidad", "Python", "Relee el secreto de la tool y vuelve a preguntar el token")
         Component(guiada, "Denuncia guiada", "Python", "Legajo desde lo que dijo el chat")
         Component(registro, "Cliente del CRM", "Python", "Reintentos con tope. Solo un 2xx registra")
         Component(crmapp, "App del CRM", "FastAPI", "Memoria, tope, 503 y campos exigidos")
@@ -92,6 +104,8 @@ C4Component
     Rel(cli, nucleo, "Pide la revisión")
     Rel(cli, guiada, "Compara el legajo, sin secreto")
     Rel(cli, registro, "pampa registrar")
+    Rel(http, identidad, "Autoriza la tool y el legajo")
+    Rel(identidad, idp, "Introspección", "HTTPS")
     Rel(http, guiada, "POST guiada")
     Rel(http, registro, "Si hay CRM_BASE_URL")
     Rel(http, nucleo, "POST revisar, solo local")
@@ -112,6 +126,7 @@ C4Component
 | --- | --- |
 | CLI | Entrada de terminal, revisión local, comparación de legajos y registro sin secreto |
 | API HTTP | Secreto, límite de pedidos, errores y las rutas publicadas |
+| Identidad | Compara el secreto de la tool en cada llamada y vuelve a preguntar si el token del liquidador sigue vigente |
 | Denuncia guiada | Traduce el chat a una revisión y, si no falta nada, arma el legajo |
 | Cliente del CRM | Entrega el legajo, reintenta solo lo transitorio y no da por registrado un rechazo |
 | App del CRM | Proceso del partner simulado. Memoria, tope, 503 y la lista `exigir_ademas` |

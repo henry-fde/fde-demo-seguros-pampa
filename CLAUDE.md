@@ -24,7 +24,7 @@ El piloto es solo de autos.
 - Un atajo lleva `# ponytail: [camino de mejora]`. Si además se puede rehacer en vivo, lleva `# DEMO:`.
 - Nada de `print` fuera de la salida final de la CLI.
 - El log es JSON a stderr. No registres relatos, nombres ni patentes.
-- Los secretos salen de variables de entorno. La tool usa `TOOL_SECRET_HEADER` y `TOOL_SECRET`. La revisión local de HO1 no lleva secreto.
+- Los secretos salen de variables de entorno. La tool usa `TOOL_SECRET_HEADER` y `TOOL_SECRET`. En local, `data/secretos_tool.yaml` suma secretos de la demo y se relee en cada llamada. En producción ese archivo no se lee. La revisión local de HO1 no lleva secreto. El liquidador usa `PAMPA_OIDC_ISSUER`, `PAMPA_OIDC_CLIENT_ID` y `PAMPA_OIDC_CLIENT_SECRET`. Ese client secret no es el secreto de la tool.
 
 ## Cómo correr
 

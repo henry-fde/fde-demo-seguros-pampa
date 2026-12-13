@@ -90,3 +90,10 @@ Registro que se muestra en clase. El registro técnico del repo está en `docs/a
 - Decisión: el backend entrega el legajo a un CRM simulado del mismo repo. Solo un 2xx de ese `CLM_ID`, o un 409 con el mismo legajo, queda `registrado`. Un rechazo queda `no_registrado` y el CRM no lo guarda. Los reintentos tienen tope y cubren solo lo transitorio. Si el 429 trae `Retry-After`, se espera ese tiempo, con un máximo de 5 segundos.
 - Alternativa descartada: dar por registrado cualquier respuesta, reintentar sin tope, o conectar el CRM real del partner en esta sesión.
 - Por qué: un legajo que el partner no aceptó no puede figurar como cargado. El imprevisto `sp_m3_campos_obligatorios` exige `CANAL_AVISO`, que no está en el contrato documentado. El backend informa el nombre y no inventa el dato. El CRM simulado no se publica ahora. Cuando M3 conecte el agente al backend publicado, va a hacer falta un segundo servicio. El guion está en `docs/demo-m3-ho1.md`.
+
+## 2026-12-12. Identidad del liquidador y secreto de la tool
+
+- Decisión: solo un liquidador autenticado en el realm `seguros-pampa`, con el cliente `pampa-liquidadores` y el rol `liquidador`, ve un legajo. El secreto de la tool sigue siendo la credencial de la máquina. El client secret de Keycloak es la credencial con la que esa persona pide su token. Durante la rotación del secreto de la tool conviven el valor viejo y el nuevo. Al dejar solo el nuevo, la llamada siguiente con el viejo ya no entra.
+- Atajo: pedir el token con usuario y contraseña (Direct Access Grants) es un atajo de la demo. Un SSO real usa el flujo del navegador.
+- Alternativa descartada: usar el client secret de Keycloak como secreto de la tool, o dar por bueno un token la primera vez y no volver a preguntar.
+- Por qué: una credencial de máquina y una identidad de persona se revocan por caminos distintos. En local, la lista de secretos de la demo se relee en cada llamada. En el servicio publicado, la rotación es la variable `TOOL_SECRET`. El guion está en `docs/demo-m3-ho2.md`. Keycloak se configura en el otro repo, en una tarea aparte.

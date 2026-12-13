@@ -1,5 +1,7 @@
 # Changelog del backend
 
+- [2026-12-12] [FEAT] Un liquidador autenticado ve el legajo, y el secreto de la tool se puede rotar sin seguir aceptando el valor revocado.
+ Archivos modificados: .env.example, README.md, CLAUDE.md, decisiones.md, backlog.md, data/README.md, data/secretos_tool.yaml, src/pampa/modelos.py, src/pampa/catalogo.py, src/pampa/config.py, src/pampa/identidad.py, src/pampa/api.py, tests/test_identidad.py, tests/test_guiada.py, docs/demo-m3-ho2.md, docs/index.md, docs/architecture_c4.md, docs/architecture_decisions.md, docs/changelog_backend.md
 - [2026-12-12] [FEAT] El backend registra el legajo en un CRM simulado, con reintentos acotados, y un rechazo queda no_registrado.
  Archivos modificados: .env.example, README.md, CLAUDE.md, decisiones.md, backlog.md, data/README.md, data/crm_simulado.yaml, src/pampa/modelos.py, src/pampa/catalogo.py, src/pampa/config.py, src/pampa/guiar.py, src/pampa/crm.py, src/pampa/crm_cliente.py, src/pampa/api.py, src/pampa/cli.py, tests/test_crm.py, docs/agente/ejemplo-foto.json, docs/demo-m3-ho1.md, docs/index.md, docs/architecture_c4.md, docs/architecture_decisions.md, docs/changelog_backend.md
 - [2026-12-11] [FEAT] La prueba HTTP fija que senales_para_revision sale en la raíz: tres señales en POL-N3W15 y ninguna en POL-YLBC5.

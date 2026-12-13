@@ -11,6 +11,7 @@ La muestra refleja el caso de clase: 2.400 denuncias por mes, 35% completas al p
 - HO3, hecho: suite de 12 simulaciones corrida en Faro. v5 dio 12 de 12 y, al leer las transcripciones, inventó un teléfono. v6 lo corta.
 - HO4, hecho: señales para revisión humana, prompt v5 y guion de 3 minutos ante Martín. El caso limpio del constructor es `POL-YLBC5` con fecha `ayer`. El contraste con señales es `POL-N3W15`. F5, en la v7, pasó: la tool devolvió tres señales y el agente no las mencionó.
 - M3 HO1, en local: el backend registra el legajo en un CRM simulado. Un rechazo queda `no_registrado`. El proceso no está publicado. El guion está en `docs/demo-m3-ho1.md`.
+- M3 HO2, en local: un liquidador autenticado ve el legajo y el secreto de la tool se rota. Keycloak se configura en el otro repo. El guion está en `docs/demo-m3-ho2.md`.
 
 ## Instalación
 
@@ -39,7 +40,13 @@ Local, todas opcionales:
 La tool, obligatorias para que `POST /api/v1/denuncias/guiada` responda 200:
 
 - `TOOL_SECRET_HEADER`: nombre del encabezado. Si no lo cargas, el servicio usa `x-faro-tool-secret`.
-- `TOOL_SECRET`: valor del secreto, en crudo, sin la palabra Bearer. El mismo texto va en Railway y en el constructor de Faro.
+- `TOOL_SECRET`: valor del secreto, en crudo, sin la palabra Bearer. El mismo texto va en Railway y en el constructor de Faro. Durante la rotación del servicio publicado lleva el valor viejo y el nuevo, separados por una coma. Después queda solo el nuevo. El secreto no lleva una coma adentro.
+
+Para que un liquidador vea un legajo:
+
+- `PAMPA_OIDC_ISSUER`: URL del realm, por ejemplo `https://<host>/realms/seguros-pampa`. Si queda vacía, nadie ve el legajo.
+- `PAMPA_OIDC_CLIENT_ID`: cliente de la demo. Si no lo cargas, el proceso usa `pampa-liquidadores`.
+- `PAMPA_OIDC_CLIENT_SECRET`: client secret de ese cliente. No es `TOOL_SECRET`. Si queda vacío, nadie ve el legajo.
 
 En el servicio de Railway carga también `PAMPA_ENTORNO=produccion`. La imagen ya lo trae, y el directorio de datos queda en `/app/data`. No hace falta CORS: Faro llama desde su servidor.
 
@@ -61,11 +68,11 @@ uv run mypy src tests
 
 En local, `POST /api/v1/denuncias/revisar` no pide secreto. `POST /api/v1/denuncias/guiada` sí. El esquema local está en `http://127.0.0.1:8000/openapi.json`.
 
-Con `PAMPA_ENTORNO=produccion` el proceso solo sirve `POST /api/v1/denuncias/guiada` y `GET /api/v1/salud`.
+Con `PAMPA_ENTORNO=produccion` el proceso sirve `POST /api/v1/denuncias/guiada`, `GET /api/v1/salud` y `GET /api/v1/legajos/{id}`. El archivo `data/secretos_tool.yaml` no se lee en ese entorno.
 
 ## Despliegue en Railway
 
-El servicio ya está publicado y la tool respondió en v1, v2 y v3. El dominio y el secreto se cargaron a mano: no están en el repo. Para volver a publicarlo:
+El servicio ya está publicado y la tool respondió en v1, v2 y v3. El dominio y el secreto se cargaron a mano: no están en el repo. Ese servicio es el de `main`. En la clase no rotes su `TOOL_SECRET`. Las variables de OIDC se cargan cuando se publique esta rama. Para volver a publicarlo:
 
 1. Crea un servicio vacío en Railway y conéctalo a este repositorio.
 2. Railway toma el `Dockerfile` y `railway.json`. El health check es `GET /api/v1/salud`. El proceso escucha en `0.0.0.0` y en `$PORT`.
@@ -88,7 +95,7 @@ Muestra local en vez del CRM. Semilla fija y corte 14/26. Parámetros de la tool
 
 ## Qué falta para producción
 
-Volver a publicar la imagen para que Faro reciba las señales. Acceso aprobado al CRM, sin escribirlo desde este piloto. Identidad del asegurado, más allá del secreto de la tool. Umbrales afinados con un histórico de Fraude. Lectura humana de transcripciones en cada corrida. Hogar, voz y carga de archivos quedan afuera.
+Volver a publicar la imagen para que Faro reciba las señales. Acceso aprobado al CRM, sin escribirlo desde este piloto. Identidad del asegurado, más allá del secreto de la tool. La identidad del liquidador está en M3 HO2, en local. Keycloak se configura en el otro repo. Umbrales afinados con un histórico de Fraude. Lectura humana de transcripciones en cada corrida. Hogar, voz y carga de archivos quedan afuera.
 
 ## Documentación
 
@@ -98,6 +105,7 @@ Volver a publicar la imagen para que Faro reciba las señales. Acceso aprobado a
 - [Cómo se corre la demo de HO3](docs/demo-ho3.md)
 - [Cómo se corre la demo de HO4](docs/demo-ho4.md)
 - [Cómo se corre la demo de M3 HO1](docs/demo-m3-ho1.md)
+- [Cómo se corre la demo de M3 HO2](docs/demo-m3-ho2.md)
 - [Guion de 3 minutos](docs/demo-ho4-guion-3min.md)
 - [Escenarios de simulación](evals/escenarios.md)
 - [Textos del agente](docs/agente/prompt-v1.md)

@@ -1,5 +1,6 @@
 """Ajustes leídos del entorno. Ningún secreto vive en el código."""
 
+import re
 from urllib.parse import urlparse
 
 from pydantic import Field, field_validator
@@ -31,6 +32,13 @@ class Ajustes(BaseSettings):
     tool_secret: str = Field(default="", validation_alias="TOOL_SECRET")
     # El prefijo PAMPA_ no aplica al alias. Vacío: la tool arma el legajo y no llama al CRM.
     crm_url: str = Field(default="", validation_alias="CRM_BASE_URL")
+    # El prefijo PAMPA_ no aplica a estos alias. Vacío: nadie ve un legajo.
+    oidc_issuer: str = Field(default="", validation_alias="PAMPA_OIDC_ISSUER")
+    oidc_client_id: str = Field(
+        default="pampa-liquidadores",
+        validation_alias="PAMPA_OIDC_CLIENT_ID",
+    )
+    oidc_client_secret: str = Field(default="", validation_alias="PAMPA_OIDC_CLIENT_SECRET")
 
     @field_validator("entorno")
     @classmethod
@@ -59,6 +67,34 @@ class Ajustes(BaseSettings):
         if partes.username is not None or partes.password is not None:
             raise ValueError("CRM_BASE_URL no puede traer usuario ni contraseña.")
         return texto
+
+    @field_validator("oidc_issuer")
+    @classmethod
+    def issuer_sin_credenciales(cls, valor: str) -> str:
+        texto = valor.strip().rstrip("/")
+        if not texto:
+            return ""
+        partes = urlparse(texto)
+        if partes.scheme not in {"http", "https"} or partes.hostname is None:
+            raise ValueError("PAMPA_OIDC_ISSUER tiene que ser una URL http o https.")
+        if partes.username is not None or partes.password is not None:
+            raise ValueError("PAMPA_OIDC_ISSUER no puede traer usuario ni contraseña.")
+        return texto
+
+    @field_validator("oidc_client_id")
+    @classmethod
+    def cliente_oidc(cls, valor: str) -> str:
+        texto = valor.strip()
+        if not texto:
+            return ""
+        if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}", texto) is None:
+            raise ValueError("PAMPA_OIDC_CLIENT_ID tiene un formato inválido.")
+        return texto
+
+    @field_validator("oidc_client_secret")
+    @classmethod
+    def secreto_oidc(cls, valor: str) -> str:
+        return valor.strip()
 
     def origenes(self) -> list[str]:
         lista = [parte.strip() for parte in self.origenes_cors.split(",") if parte.strip()]

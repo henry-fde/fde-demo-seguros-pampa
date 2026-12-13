@@ -347,6 +347,7 @@ def test_produccion_no_expone_ho1() -> None:
     assert "/api/v1/denuncias/revisar" not in rutas
     assert "/api/v1/denuncias/guiada" in rutas
     assert "/api/v1/salud" in rutas
+    assert "/api/v1/legajos/{clm_id}" in rutas
     with TestClient(aplicacion) as cliente:
         revisar = cliente.post(
             "/api/v1/denuncias/revisar",

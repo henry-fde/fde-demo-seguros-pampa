@@ -1,6 +1,6 @@
 """Esquemas de la denuncia, la póliza y el resultado de la pre-validación."""
 
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -170,6 +170,34 @@ class DocumentoCargado(BaseModel):
     tipo: str
     carga: Literal["cargado"] = "cargado"
     referencia: str = Field(default="", max_length=120)
+
+
+class SecretosTool(BaseModel):
+    """Secretos ficticios de la demo local. Producción no lee este archivo."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    activos: list[str] = Field(default_factory=list)
+
+    @field_validator("activos")
+    @classmethod
+    def secretos_usables(cls, valor: list[str]) -> list[str]:
+        limpios: list[str] = []
+        for item in valor:
+            texto = item.strip()
+            if not texto or len(texto) > 200:
+                raise ValueError("secreto")
+            limpios.append(texto)
+        return limpios
+
+
+class LegajoConsultado(BaseModel):
+    """Legajo que ve un liquidador. No es un veredicto de cobertura."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    id_crm: str = Field(pattern=r"^CRM-[A-Z0-9]{5}$")
+    legajo: dict[str, Any]
 
 
 class ReglasCrm(BaseModel):

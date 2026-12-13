@@ -1,7 +1,6 @@
-"""API de pre-validación. En producción solo quedan la tool guiada y la salud."""
+"""API de pre-validación. En producción quedan la tool, la salud y el legajo del liquidador."""
 
-import hashlib
-import hmac
+import re
 import time
 from typing import cast
 
@@ -13,13 +12,34 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from pampa.config import Ajustes
 from pampa.crm_cliente import Enviador, entregar
+from pampa.identidad import (
+    Consultor,
+    Fuentes,
+    LectorLegajo,
+    MemoriaIngenua,
+    PedidoAcceso,
+    autorizar,
+    consultar_keycloak,
+    leer_legajo_crm,
+    legajo_consultado,
+    token_de_autorizacion,
+)
 from pampa.middlewares import CabecerasDeSeguridad, IdentificadorDePedido, LimiteDeTasa
-from pampa.modelos import PedidoGuiado, PedidoRevision, ResultadoGuiado, ResultadoRevision, Salud
+from pampa.modelos import (
+    PATRON_DENUNCIA,
+    LegajoConsultado,
+    PedidoGuiado,
+    PedidoRevision,
+    ResultadoGuiado,
+    ResultadoRevision,
+    Salud,
+)
 from pampa.registro import configurar_registro, logger_pampa
 from pampa.rutas import directorio_datos
 from pampa.servicio import DenunciaNoEncontrada, revisar_denuncia_recibida, revisar_por_id
 
 _log = logger_pampa("api")
+_PATRON_DENUNCIA = re.compile(PATRON_DENUNCIA)
 
 
 def crear_app(ajustes: Ajustes | None = None) -> FastAPI:
@@ -100,6 +120,33 @@ def crear_app(ajustes: Ajustes | None = None) -> FastAPI:
                 detail="No se pudo completar la revisión.",
             ) from None
 
+    @app.get("/api/v1/legajos/{clm_id}", response_model=LegajoConsultado)
+    def ver_legajo(clm_id: str, request: Request) -> LegajoConsultado:
+        """Devuelve el legajo a un liquidador. No decide la cobertura."""
+        # ponytail: [asignar cada legajo a un liquidador cuando exista esa relación]
+        cfg_pedido = _ajustes(request)
+        decision = autorizar(_acceso_legajo(request), _fuentes(request, cfg_pedido))
+        if decision.status != 200:
+            _log.warning(
+                "identidad_rechazada",
+                extra={"contexto": {"motivo": decision.motivo}},
+            )
+            raise StarletteHTTPException(status_code=decision.status, detail=decision.detalle)
+        if _PATRON_DENUNCIA.fullmatch(clm_id) is None:
+            raise StarletteHTTPException(status_code=404, detail="No existe el legajo.")
+        lectura = _lector(request, cfg_pedido)(clm_id)
+        if lectura.status == 404:
+            raise StarletteHTTPException(status_code=404, detail="No existe el legajo.")
+        consultado = legajo_consultado(lectura)
+        if consultado is None:
+            _log.warning("legajo_no_consultado")
+            raise StarletteHTTPException(
+                status_code=503,
+                detail="No se pudo consultar el legajo.",
+            )
+        _log.info("legajo_consultado", extra={"contexto": {"id": clm_id}})
+        return consultado
+
     if not publicada:
 
         @app.post("/api/v1/denuncias/revisar", response_model=ResultadoRevision)
@@ -136,22 +183,54 @@ def _ajustes(request: Request) -> Ajustes:
 
 
 def _secreto_valido(cfg: Ajustes, request: Request) -> bool:
-    # DEMO: el secreto llega en crudo, sin Bearer, en el encabezado
-    # TOOL_SECRET_HEADER. Si esa variable no está, el nombre es
-    # x-faro-tool-secret. Se compara en tiempo constante con TOOL_SECRET.
-    # Para rehacerlo en vivo, cambia el nombre o el valor en Railway y en Faro.
-    # No los escribas en este archivo.
-    # ponytail: [rotar el secreto desde el panel sin redeploy si la plataforma lo permite]
+    # DEMO: el secreto de la tool llega en crudo, sin Bearer. No es el client
+    # secret de Keycloak. La rotación en vivo está en autorizar.
+    decision = autorizar(_acceso_tool(cfg, request), _fuentes(request, cfg))
+    return decision.status == 200
+
+
+def _acceso_tool(cfg: Ajustes, request: Request) -> PedidoAcceso:
     nombre = cfg.tool_secret_header.strip()
-    esperado = cfg.tool_secret
-    if not nombre or not esperado:
-        return False
-    recibido = request.headers.get(nombre, "")
-    return hmac.compare_digest(_huella(recibido), _huella(esperado))
+    secreto = request.headers.get(nombre, "") if nombre else ""
+    return PedidoAcceso(secreto=secreto, token="", modo="tool")
 
 
-def _huella(valor: str) -> bytes:
-    return hashlib.sha256(valor.encode("utf-8")).digest()
+def _acceso_legajo(request: Request) -> PedidoAcceso:
+    return PedidoAcceso(
+        secreto="",
+        token=token_de_autorizacion(request.headers.get("authorization", "")),
+        modo="legajo",
+    )
+
+
+def _fuentes(request: Request, cfg: Ajustes) -> Fuentes:
+    try:
+        directorio = directorio_datos(cfg)
+    except FileNotFoundError:
+        directorio = None
+    return Fuentes(cfg, directorio, _consultor(request, cfg), _memoria(request))
+
+
+def _consultor(request: Request, cfg: Ajustes) -> Consultor:
+    bruto = getattr(request.app.state, "consultar_token", None)
+    if callable(bruto):
+        return cast(Consultor, bruto)
+    return lambda token: consultar_keycloak(cfg, token)
+
+
+def _lector(request: Request, cfg: Ajustes) -> LectorLegajo:
+    bruto = getattr(request.app.state, "leer_legajo", None)
+    if callable(bruto):
+        return cast(LectorLegajo, bruto)
+    return lambda clm_id: leer_legajo_crm(cfg.crm_url, clm_id)
+
+
+def _memoria(request: Request) -> MemoriaIngenua:
+    memoria = getattr(request.app.state, "memoria_ingenua", None)
+    if not isinstance(memoria, MemoriaIngenua):
+        memoria = MemoriaIngenua()
+        request.app.state.memoria_ingenua = memoria
+    return memoria
 
 
 def _cuerpo(detalle: str, status_code: int) -> dict[str, str | int]:
