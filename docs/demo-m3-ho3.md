@@ -46,7 +46,7 @@ uv run pampa registrar docs/agente/ejemplo-foto.json
 
 En el CRM, `fotos_danos` queda `cargado` con `FOTO-7K2QP`. No hay URL. `PAT_VEH` sigue completa para el partner.
 
-4. Sin token, `GET http://127.0.0.1:8000/api/v1/fotos/FOTO-7K2QP` responde 401. Con el token de `rita.molina`, 200. Con `teo.paz`, 403. El liquidador puede pedir un enlace de vista:
+4. El liquidador abre la foto que subiste en el paso 2: el `FOTO-` de `siguiente_paso`, no `FOTO-7K2QP`. Ese id solo está declarado en `ejemplo-foto.json`; no hay bytes, así que un `GET` autenticado responde 404. Sin token, `GET http://127.0.0.1:8000/api/v1/fotos/FOTO-XXXXX` responde 401. Con el token de `rita.molina`, 200. Con `teo.paz`, 403. El liquidador puede pedir un enlace de vista:
 
 ```powershell
 Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/v1/fotos/FOTO-XXXXX/enlace -Headers @{ Authorization = "Bearer $token" }
@@ -56,7 +56,7 @@ Ese enlace es otro: `uso=ver`. Si `exp` ya pasó, responde 401.
 
 5. La traza de la tool no lleva `QQ002ZZ`. El relato de `ejemplo-denuncia.json` no la escribe; para ver el enmascarado, usa un cuerpo cuyo `relato` traiga `QQ002ZZ` y `ABC123`.
 
-6. El error, en vivo. En `src/pampa/fotos.py`, cambia `guardar_defensivo` por `guardar_ingenuo` y `ajustar_defensivo` por `ajustar_ingenuo`. En `src/pampa/trazas.py`, cambia `emitir_defensivo` por `emitir_ingenuo`. Reinicia la API. La subida deja un `GET` en `/api/v1/publico/fotos/{id}` sin firma. El legajo de la tool puede traer esa URL. La traza deja la patente en claro. El CRM, si esa URL llega en `DOC_ADJ`, responde 422.
+6. El error, en vivo. En `src/pampa/fotos.py`, cambia `guardar_defensivo` por `guardar_ingenuo` y `ajustar_defensivo` por `ajustar_ingenuo`. En `src/pampa/trazas.py`, cambia `emitir_defensivo` por `emitir_ingenuo`. Reinicia la API. La subida deja un `GET` en `/api/v1/publico/fotos/{id}` sin firma. El legajo de la tool puede traer esa URL. La traza deja la patente en claro. Para el 422, registra una denuncia nueva: `POST` al CRM con esa URL en `DOC_ADJ` y un `CLM_ID` que todavía no esté en memoria (no reutilices el `DEN-` del paso 3). Si el id ya existe, responde `ya_existe` y no vuelve a validar el documento.
 
 7. Vuelve las tres llamadas a la versión defensiva y reinicia. El `GET` público ya no encuentra el archivo nuevo. La tool otra vez lleva `FOTO-` y la patente recortada.
 
