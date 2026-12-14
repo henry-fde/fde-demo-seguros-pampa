@@ -34,9 +34,9 @@ uv run pampa registrar docs/agente/ejemplo-denuncia.json
 
 Dice “Registro: registrado”. En el stderr de esa corrida, o en el de la API si usas la tool, hay una traza `registro_crm` con `estado: registrado` y `duracion_ms`. No trae patente.
 
-2. El incidente de las 3 AM. Corta la terminal 1 (el CRM). Vuelve a registrar. Queda `no_registrado`, código de conexión, tres intentos. La traza `registro_crm` trae `codigo: conexion`. Abre `docs/runbook_ingenuo.md`: no dice quién atiende.
+2. El incidente de las 3 AM. Corta la terminal 1 (el CRM). Vuelve a registrar. Queda `no_registrado`, tres intentos. La traza `registro_crm` trae `codigo: timeout` o `codigo: conexion` (en esta máquina, Windows, fue `timeout`). Abre `docs/runbook_ingenuo.md`: no dice quién atiende.
 
-3. La corrección. Abre `docs/runbook.md`, sección “¿Quién atiende a las 3 AM?”. Guardia Nora Quispe, escalamiento Valeria Soto, tiempos de acuse. Levanta otra vez el CRM. El siguiente registro vuelve a `registrado`.
+3. La corrección. Abre `docs/runbook.md`, sección “¿Quién atiende a las 3 AM?”. Guardia Nora Quispe, escalamiento Valeria Ortiz, tiempos de acuse. Levanta otra vez el CRM. El siguiente registro vuelve a `registrado`.
 
 4. Fallas cortas, con el CRM otra vez arriba:
 

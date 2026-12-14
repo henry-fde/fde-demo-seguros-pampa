@@ -1,6 +1,6 @@
 # Handoff a IT de Seguros Pampa
 
-Entrega del piloto de denuncias de auto al equipo de IT. Dueña de la recepción: Valeria Soto. El sistema pre-valida y deriva a una persona. No decide cobertura.
+Entrega del piloto de denuncias de auto al equipo de IT. Dueña de la recepción: Valeria Ortiz. El sistema pre-valida y deriva a una persona. No decide cobertura.
 
 ## Qué se entrega
 
@@ -17,13 +17,13 @@ No se entrega un veredicto automático, carga de archivos por el chat, ni el CRM
 
 | Qué | Dueño en Seguros Pampa | Notas |
 | --- | --- | --- |
-| API de denuncias | IT, Valeria Soto | Secretos por variables de entorno. Ninguno en el código |
-| Secreto de la tool | IT, Valeria Soto | Credencial de la máquina. Rotación: valor viejo y nuevo, después solo el nuevo |
+| API de denuncias | IT, Valeria Ortiz | Secretos por variables de entorno. Ninguno en el código |
+| Secreto de la tool | IT, Valeria Ortiz | Credencial de la máquina. Rotación: valor viejo y nuevo, después solo el nuevo |
 | Keycloak (identidad del liquidador) | Mesa de Identidad, reporta a Valeria | No es el secreto de la tool. El client secret no se mezcla |
 | CRM de siniestros | Partner, con contrato que firma IT | Este piloto habla con un simulado |
-| Fotos de daños | IT, Valeria Soto | Hoy archivos locales. Producción pide un almacén de la compañía |
-| Trazas y Langfuse | IT, Valeria Soto | Hoy log local. Langfuse cuando existan las variables |
-| Runbook y guardia | IT, Valeria Soto | Los nombres de las 3 AM del runbook son del piloto, no los de producción |
+| Fotos de daños | IT, Valeria Ortiz | Hoy archivos locales. Producción pide un almacén de la compañía |
+| Trazas y Langfuse | IT, Valeria Ortiz | Hoy log local. Langfuse cuando existan las variables |
+| Runbook y guardia | IT, Valeria Ortiz | Los nombres de las 3 AM del runbook son del piloto, no los de producción |
 | Decisión de cobertura | Liquidadores | Fuera de este sistema |
 
 ## Cómo se opera

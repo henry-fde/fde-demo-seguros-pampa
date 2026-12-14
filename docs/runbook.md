@@ -74,7 +74,7 @@ Contactos ficticios del piloto, hasta que IT cargue los reales.
 | Rol | Quién | Canal | Tiempo de respuesta |
 | --- | --- | --- | --- |
 | Guardia L1 | Nora Quispe | canal `#pampa-denuncias` y interno 4501 | acuse en 15 minutos |
-| Escalamiento L2 | Valeria Soto, jefa de IT | mismo canal, mención `@valeria.soto` | 30 minutos si L1 no cierra |
+| Escalamiento L2 | Valeria Ortiz, jefa de IT | mismo canal, mención `@valeria.ortiz` | 30 minutos si L1 no cierra |
 | Identidad (Keycloak) | Mesa de Identidad, turno noche | canal `#pampa-identidad` | 30 minutos para 401 masivos del liquidador |
 | CRM del partner | Mesa del partner, según contrato | el ticket que abre L1 | el SLA del contrato, no el de este piloto |
 
