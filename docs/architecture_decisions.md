@@ -8,8 +8,9 @@ Este repo es material de clase. Además de la lista blanca de `AGENTS.md`, se ve
 - `decisiones.md`
 - `backlog.md`
 - `docs/plan-sprint.md`
-- `docs/demo-ho1.md`, `docs/demo-ho2.md` y los `docs/demo-hoN.md` de las sesiones que sigan, incluido `docs/demo-ho4-guion-3min.md`, `docs/demo-m3-ho1.md`, `docs/demo-m3-ho2.md` y `docs/demo-m3-ho3.md`
+- `docs/demo-ho1.md`, `docs/demo-ho2.md` y los `docs/demo-hoN.md` de las sesiones que sigan, incluido `docs/demo-ho4-guion-3min.md`, `docs/demo-m3-ho1.md`, `docs/demo-m3-ho2.md`, `docs/demo-m3-ho3.md` y `docs/demo-m3-ho4.md`
 - `docs/seguridad.md`: modelo de amenazas de M3 HO3, pedido en esa sesión
+- `docs/runbook.md`, `docs/runbook_ingenuo.md` y `docs/handoff.md`: operación y entrega a IT, pedido en M3 HO4
 - `docs/agente/`: textos que se pegan en el constructor de Faro, y `ejemplo-denuncia.json` para la comparación en clase
 - `docs/transcripciones-ho2/`: lo que dijo el agente en Faro y el imprevisto de Paula
 - `docs/transcripciones-ho4/`: el imprevisto de Fraude
@@ -102,3 +103,13 @@ Implementada en este repo el 2026-12-14.
 - El error de demo está en `guardar_ingenuo`, `ajustar_ingenuo` y `emitir_ingenuo`. El imprevisto es `sp_m3_fotos`.
 - No se sumó el SDK de Langfuse (MIT): el POST usa `urllib`. HMAC y el almacén son biblioteca estándar.
 - El chat de Faro queda como riesgo residual en `docs/seguridad.md`.
+
+## M3 HO4. Producción y handoff
+
+Implementada en este repo el 2026-12-14.
+
+- `emitir` suma eventos operativos enmascarados: `registro_crm` (estado, intentos, código, `duracion_ms`), `secreto_rechazado`, `identidad_rechazada`, `foto_enlace_rechazado` (`vencido` o `firma`) y `latencia_pedido`. Langfuse sigue opcional: sin variables, solo el log local. Conectarla no pide cambio de código.
+- El error de demo es documental: `docs/runbook_ingenuo.md` no responde quién atiende a las 3 AM. La versión que se deja es `docs/runbook.md`.
+- `docs/handoff.md` es la entrega a IT de Seguros Pampa. No describe el curso. La revisión con Valeria queda “aprobado con condiciones”.
+- Esta sesión no lleva imprevisto.
+- No se sumó Prometheus ni el SDK de Langfuse.

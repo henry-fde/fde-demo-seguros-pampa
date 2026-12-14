@@ -22,6 +22,7 @@ from pampa.fotos import (
     guardar,
     leer,
     leer_publico,
+    motivo_firma,
     tope_bytes,
 )
 from pampa.identidad import (
@@ -114,8 +115,10 @@ def crear_app(ajustes: Ajustes | None = None) -> FastAPI:
     @app.post("/api/v1/denuncias/guiada", response_model=ResultadoGuiado)
     def guiada(pedido: PedidoGuiado, request: Request) -> ResultadoGuiado:
         cfg_pedido = _ajustes(request)
+        inicio = time.monotonic()
         if not _secreto_valido(cfg_pedido, request):
             _log.warning("secreto_rechazado")
+            emitir(cfg_pedido, "secreto_rechazado", {"ruta": "/api/v1/denuncias/guiada"})
             raise StarletteHTTPException(status_code=401, detail="No autorizado.")
         try:
             bruto = getattr(request.app.state, "enviar_crm", None)
@@ -139,6 +142,14 @@ def crear_app(ajustes: Ajustes | None = None) -> FastAPI:
                     "tercero": pedido.tercero,
                 },
             )
+            emitir(
+                cfg_pedido,
+                "latencia_pedido",
+                {
+                    "ruta": "/api/v1/denuncias/guiada",
+                    "duracion_ms": int((time.monotonic() - inicio) * 1000),
+                },
+            )
             return resultado
         except FileNotFoundError:
             raise StarletteHTTPException(
@@ -156,6 +167,11 @@ def crear_app(ajustes: Ajustes | None = None) -> FastAPI:
             _log.warning(
                 "identidad_rechazada",
                 extra={"contexto": {"motivo": decision.motivo}},
+            )
+            emitir(
+                cfg_pedido,
+                "identidad_rechazada",
+                {"motivo": decision.motivo, "status": decision.status},
             )
             raise StarletteHTTPException(status_code=decision.status, detail=decision.detalle)
         if _PATRON_DENUNCIA.fullmatch(clm_id) is None:
@@ -184,6 +200,14 @@ def crear_app(ajustes: Ajustes | None = None) -> FastAPI:
         cfg_pedido = _ajustes(request)
         almacen = _almacen_fotos(request, cfg_pedido)
         if uso != "subir" or not firma_vigente(almacen, foto_id, "subir", exp, sig):
+            emitir(
+                cfg_pedido,
+                "foto_enlace_rechazado",
+                {
+                    "uso": uso or "subir",
+                    "motivo": motivo_firma(almacen, foto_id, uso or "subir", exp, sig),
+                },
+            )
             raise StarletteHTTPException(status_code=401, detail="No autorizado.")
         bruto = await request.body()
         if len(bruto) > tope_bytes():
@@ -210,12 +234,27 @@ def crear_app(ajustes: Ajustes | None = None) -> FastAPI:
     ) -> Response:
         cfg_pedido = _ajustes(request)
         almacen = _almacen_fotos(request, cfg_pedido)
-        if firma_vigente(almacen, foto_id, "ver", exp, sig):
-            if uso != "ver":
+        if uso or exp or sig:
+            if uso == "ver" and firma_vigente(almacen, foto_id, "ver", exp, sig):
+                pass
+            else:
+                emitir(
+                    cfg_pedido,
+                    "foto_enlace_rechazado",
+                    {
+                        "uso": uso or "ver",
+                        "motivo": motivo_firma(almacen, foto_id, uso or "ver", exp, sig),
+                    },
+                )
                 raise StarletteHTTPException(status_code=401, detail="No autorizado.")
         else:
             decision = autorizar(_acceso_legajo(request), _fuentes(request, cfg_pedido))
             if decision.status != 200:
+                emitir(
+                    cfg_pedido,
+                    "identidad_rechazada",
+                    {"motivo": decision.motivo, "status": decision.status},
+                )
                 raise StarletteHTTPException(status_code=decision.status, detail=decision.detalle)
         try:
             bruto = leer(almacen, foto_id)
@@ -228,6 +267,11 @@ def crear_app(ajustes: Ajustes | None = None) -> FastAPI:
         cfg_pedido = _ajustes(request)
         decision = autorizar(_acceso_legajo(request), _fuentes(request, cfg_pedido))
         if decision.status != 200:
+            emitir(
+                cfg_pedido,
+                "identidad_rechazada",
+                {"motivo": decision.motivo, "status": decision.status},
+            )
             raise StarletteHTTPException(status_code=decision.status, detail=decision.detalle)
         almacen = _almacen_fotos(request, cfg_pedido)
         try:

@@ -103,3 +103,9 @@ Registro que se muestra en clase. El registro técnico del repo está en `docs/a
 - Decisión: las fotos entran por un canal de Seguros Pampa, con enlace de subida firmado y de corta duración. Verlas es del liquidador. El CRM solo guarda `FOTO-XXXXX`. La tool recorta `PAT_VEH`. Logs y trazas salen enmascarados. Langfuse es opcional y no frena la respuesta.
 - Alternativa descartada: pedir el archivo por el chat, poner una URL pública en el legajo, o validar el JWT sin introspección para no preguntar a Keycloak.
 - Por qué: las fotos traen daños y a veces terceros. Faro no es el almacén. El chat sigue siendo un residuo: el texto llega a ElevenLabs antes de este backend. El modelo de amenazas está en `docs/seguridad.md`. El guion está en `docs/demo-m3-ho3.md`. El imprevisto es `sp_m3_fotos`.
+
+## 2026-12-14. Handoff a IT y runbook con guardia
+
+- Decisión: las trazas operativas (CRM, secretos, identidad, fotos, latencia) pasan por la misma interfaz `emitir` de HO3, enmascaradas. Langfuse queda documentado y apagado hasta que existan las variables. El runbook nombra guardia y escalamiento ficticios. El handoff a Valeria queda aprobado con condiciones de jefa de IT.
+- Alternativa descartada: Prometheus, SDK de Langfuse, o un imprevisto nuevo de esta sesión.
+- Por qué: IT tiene que ver que algo anda mal sin una cuenta de observabilidad lista, y tiene que saber a quién llamar a las 3 AM. El guion está en `docs/demo-m3-ho4.md`.

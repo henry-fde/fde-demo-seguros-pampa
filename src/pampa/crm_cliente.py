@@ -2,6 +2,7 @@
 
 import json
 import re
+import time
 import urllib.error
 import urllib.request
 from collections.abc import Callable
@@ -15,6 +16,7 @@ from pampa.config import Ajustes
 from pampa.guiar import preparar_registro
 from pampa.modelos import PedidoGuiado, RegistroCrm, ResultadoGuiado, registro_sin_intento
 from pampa.registro import logger_pampa
+from pampa.trazas import emitir
 
 _log = logger_pampa("crm_cliente")
 _PATRON_CRM = re.compile(r"^CRM-[A-Z0-9]{5}$")
@@ -135,6 +137,7 @@ def entregar(
     if cuerpo is None or not crm_url:
         return resultado.model_copy(update={"registro": registro_sin_intento()})
     enviador = enviar if enviar is not None else (lambda carga: enviar_json(crm_url, carga))
+    inicio = time.monotonic()
     registro = registrar_legajo(
         enviador,
         cuerpo,
@@ -142,6 +145,17 @@ def entregar(
         politica_de(directorio),
         dormir,
     )
+    if cfg is not None:
+        emitir(
+            cfg,
+            "registro_crm",
+            {
+                "estado": registro.estado,
+                "intentos": registro.intentos,
+                "codigo": registro.codigo,
+                "duracion_ms": int((time.monotonic() - inicio) * 1000),
+            },
+        )
     return resultado.model_copy(update={"registro": registro})
 
 

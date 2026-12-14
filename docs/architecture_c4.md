@@ -102,7 +102,7 @@ C4Component
         Component(identidad, "Identidad", "Python", "Relee el secreto de la tool y vuelve a preguntar el token")
         Component(fotos, "Fotos", "Python", "Almacén local y enlaces HMAC de subida o de vista")
         Component(mascara, "Enmascarado", "Python", "Patentes y nombres fuera de logs, trazas y tool")
-        Component(trazas, "Trazas", "Python", "Log local y Langfuse opcional")
+        Component(trazas, "Trazas", "Python", "Log local, eventos operativos y Langfuse opcional")
         Component(guiada, "Denuncia guiada", "Python", "Legajo desde lo que dijo el chat")
         Component(registro, "Cliente del CRM", "Python", "Reintentos con tope. Solo un 2xx registra")
         Component(crmapp, "App del CRM", "FastAPI", "Memoria, tope, 503 y campos exigidos")
@@ -120,7 +120,8 @@ C4Component
     Rel(http, identidad, "Autoriza la tool, el legajo y la vista de fotos")
     Rel(identidad, idp, "Introspección", "HTTPS")
     Rel(http, fotos, "PUT y GET de fotos")
-    Rel(http, trazas, "Emite después de la tool")
+    Rel(http, trazas, "Emite tool, identidad, fotos y latencia")
+    Rel(registro, trazas, "Emite registro_crm")
     Rel(trazas, mascara, "Enmascara")
     Rel(guiada, mascara, "Recorta PAT_VEH hacia Faro")
     Rel(guiada, fotos, "Reserva el enlace de subida")
@@ -147,7 +148,7 @@ C4Component
 | Identidad | Compara el secreto de la tool en cada llamada y vuelve a preguntar si el token del liquidador sigue vigente |
 | Fotos | Guarda bytes, firma subida y vista, no pone URL en el CRM |
 | Enmascarado | Patentes argentinas y nombres de la muestra |
-| Trazas | Interfaz única. Langfuse no frena la tool |
+| Trazas | Interfaz única: tool, CRM, identidad, fotos y latencia. Langfuse no frena la tool |
 | Denuncia guiada | Traduce el chat a una revisión y, si no falta nada, arma el legajo |
 | Cliente del CRM | Entrega el legajo, reintenta solo lo transitorio y no da por registrado un rechazo |
 | App del CRM | Proceso del partner simulado. Memoria, tope, 503 y la lista `exigir_ademas` |

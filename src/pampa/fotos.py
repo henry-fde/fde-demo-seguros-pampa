@@ -70,17 +70,27 @@ def enlace(almacen: AlmacenFotos, foto_id: str, uso: Uso) -> str:
     return f"{almacen.api_publica}/api/v1/fotos/{foto_id}?{query}"
 
 
-def firma_vigente(almacen: AlmacenFotos, foto_id: str, uso: Uso, exp: str, sig: str) -> bool:
+def motivo_firma(almacen: AlmacenFotos, foto_id: str, uso: str, exp: str, sig: str) -> str:
+    """ok, vencido o firma. No dice si el archivo existe."""
+    if uso not in {"subir", "ver"}:
+        return "firma"
+    canal: Uso = "subir" if uso == "subir" else "ver"
     if PATRON_FOTO.fullmatch(foto_id) is None or not almacen.clave or not sig:
-        return False
+        return "firma"
     try:
         vencimiento = int(exp)
     except ValueError:
-        return False
+        return "firma"
     if vencimiento < int(time.time()):
-        return False
-    esperado = _firmar(almacen.clave, uso, foto_id, exp)
-    return hmac.compare_digest(esperado, sig)
+        return "vencido"
+    esperado = _firmar(almacen.clave, canal, foto_id, exp)
+    if not hmac.compare_digest(esperado, sig):
+        return "firma"
+    return "ok"
+
+
+def firma_vigente(almacen: AlmacenFotos, foto_id: str, uso: Uso, exp: str, sig: str) -> bool:
+    return motivo_firma(almacen, foto_id, uso, exp, sig) == "ok"
 
 
 def guardar(almacen: AlmacenFotos, foto_id: str, bruto: bytes) -> str | None:

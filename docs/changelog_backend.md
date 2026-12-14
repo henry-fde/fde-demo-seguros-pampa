@@ -1,5 +1,7 @@
 # Changelog del backend
 
+- [2026-12-14] [FEAT] Trazas operativas en emitir, runbook con guardia y handoff a IT de Seguros Pampa.
+ Archivos modificados: src/pampa/fotos.py, src/pampa/api.py, src/pampa/crm_cliente.py, tests/test_operacion.py, docs/runbook.md, docs/runbook_ingenuo.md, docs/handoff.md, docs/demo-m3-ho4.md, docs/index.md, docs/architecture_c4.md, docs/architecture_decisions.md, docs/changelog_backend.md, decisiones.md, README.md
 - [2026-12-14] [DOCS] En HO3 el liquidador abre la foto del paso 2, y el 422 del CRM pide una denuncia nueva.
  Archivos modificados: docs/demo-m3-ho3.md, docs/changelog_backend.md
 - [2026-12-14] [FEAT] Las fotos quedan en Seguros Pampa con enlace de subida firmado, y las patentes se enmascaran en la tool, los logs y las trazas.
