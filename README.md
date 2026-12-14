@@ -12,6 +12,7 @@ La muestra refleja el caso de clase: 2.400 denuncias por mes, 35% completas al p
 - HO4, hecho: señales para revisión humana, prompt v5 y guion de 3 minutos ante Martín. El caso limpio del constructor es `POL-YLBC5` con fecha `ayer`. El contraste con señales es `POL-N3W15`. F5, en la v7, pasó: la tool devolvió tres señales y el agente no las mencionó.
 - M3 HO1, en local: el backend registra el legajo en un CRM simulado. Un rechazo queda `no_registrado`. El proceso no está publicado. El guion está en `docs/demo-m3-ho1.md`.
 - M3 HO2, en local: un liquidador autenticado ve el legajo y el secreto de la tool se rota. Keycloak se configura en el otro repo. El guion está en `docs/demo-m3-ho2.md`.
+- M3 HO3, en local: las fotos entran por un canal de Pampa y las patentes se enmascaran. El guion está en `docs/demo-m3-ho3.md`. El modelo de amenazas está en `docs/seguridad.md`.
 
 ## Instalación
 
@@ -47,6 +48,17 @@ Para que un liquidador vea un legajo:
 - `PAMPA_OIDC_ISSUER`: URL del realm, por ejemplo `https://<host>/realms/seguros-pampa`. Si queda vacía, nadie ve el legajo.
 - `PAMPA_OIDC_CLIENT_ID`: cliente de la demo. Si no lo cargas, el proceso usa `pampa-liquidadores`.
 - `PAMPA_OIDC_CLIENT_SECRET`: client secret de ese cliente. No es `TOOL_SECRET`. Si queda vacío, nadie ve el legajo.
+
+Para firmar el enlace de subida de fotos:
+
+- `PAMPA_FOTO_FIRMA`: clave HMAC. Si queda vacía, `siguiente_paso` pide el canal sin armar URL.
+- `PAMPA_FOTO_DIR`: directorio de bytes. Si queda vacío, se usa `data/fotos/`.
+- `PAMPA_API_PUBLICA`: origen que se escribe en el enlace. Si queda vacío, `http://127.0.0.1:8000`.
+
+Trazas opcionales. Si faltan, la tool funciona igual:
+
+- `LANGFUSE_PUBLIC_KEY` y `LANGFUSE_SECRET_KEY`
+- `LANGFUSE_BASE_URL`, o `LANGFUSE_HOST` si la primera no está
 
 En el servicio de Railway carga también `PAMPA_ENTORNO=produccion`. La imagen ya lo trae, y el directorio de datos queda en `/app/data`. No hace falta CORS: Faro llama desde su servidor.
 
@@ -106,6 +118,8 @@ Volver a publicar la imagen para que Faro reciba las señales. Acceso aprobado a
 - [Cómo se corre la demo de HO4](docs/demo-ho4.md)
 - [Cómo se corre la demo de M3 HO1](docs/demo-m3-ho1.md)
 - [Cómo se corre la demo de M3 HO2](docs/demo-m3-ho2.md)
+- [Cómo se corre la demo de M3 HO3](docs/demo-m3-ho3.md)
+- [Modelo de amenazas](docs/seguridad.md)
 - [Guion de 3 minutos](docs/demo-ho4-guion-3min.md)
 - [Escenarios de simulación](evals/escenarios.md)
 - [Textos del agente](docs/agente/prompt-v1.md)

@@ -31,12 +31,13 @@ Cerrado. Fraude pidió que automatizar no sume fraude. La tool marca señales fu
 3. Vigilar que el agente no prometa cómo ni cuándo se avisa a la persona. En v6 no apareció en las transcripciones contadas. Si vuelve, se anota.
 4. Mantener el guardrail de cobertura en las tres capas (descripción de la tool, `siguiente_paso` y el prompt) cada vez que se guarde una versión.
 5. M3 HO1, en la rama `m3`: el CRM simulado corre en local. No está publicado. El guion está en `docs/demo-m3-ho1.md`.
-6. M3 HO2, en la rama `m3`: el liquidador ve el legajo y el secreto de la tool se rota. El guion está en `docs/demo-m3-ho2.md`. Falta configurar Keycloak en `fde-energia-litoral`, rama `m3`.
+6. M3 HO2, en la rama `m3`: el liquidador ve el legajo y el secreto de la tool se rota. El guion está en `docs/demo-m3-ho2.md`.
+7. M3 HO3, en la rama `m3`: fotos en Pampa y enmascarado. El guion está en `docs/demo-m3-ho3.md`. B6 está definido y no se corre en Faro en esa sesión.
 
 ## Fuera del scope
 
 - Hogar. El piloto es solo de autos. P1 mostró que mezclar ramos confunde al agente. Queda para la fase 2.
 - Aprobación automática de los siniestros chicos. Lo pide Martín. No se hace, por política: pre-validar no es liquidar.
-- Carga real de archivos. El constructor es solo texto. Lo declarado queda pendiente de carga y lo sube una persona.
+- Carga por el chat. El constructor es solo texto. La foto entra por el canal de Pampa, con enlace firmado. Lo demás declarado sigue pendiente de carga.
 - Escritura en el CRM real. El CRM lo opera un partner. Un cambio de campos lo hace ese partner. Por eso las señales no entran al legajo. M3 HO1 escribe solo en el CRM simulado, en local.
 - Voz. La simulación en modo voz marcaba `[happy]` y deletreaba identificadores. El piloto que se defiende es el de texto.

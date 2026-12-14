@@ -8,7 +8,8 @@ Este repo es material de clase. Además de la lista blanca de `AGENTS.md`, se ve
 - `decisiones.md`
 - `backlog.md`
 - `docs/plan-sprint.md`
-- `docs/demo-ho1.md`, `docs/demo-ho2.md` y los `docs/demo-hoN.md` de las sesiones que sigan, incluido `docs/demo-ho4-guion-3min.md`, `docs/demo-m3-ho1.md` y `docs/demo-m3-ho2.md`
+- `docs/demo-ho1.md`, `docs/demo-ho2.md` y los `docs/demo-hoN.md` de las sesiones que sigan, incluido `docs/demo-ho4-guion-3min.md`, `docs/demo-m3-ho1.md`, `docs/demo-m3-ho2.md` y `docs/demo-m3-ho3.md`
+- `docs/seguridad.md`: modelo de amenazas de M3 HO3, pedido en esa sesión
 - `docs/agente/`: textos que se pegan en el constructor de Faro, y `ejemplo-denuncia.json` para la comparación en clase
 - `docs/transcripciones-ho2/`: lo que dijo el agente en Faro y el imprevisto de Paula
 - `docs/transcripciones-ho4/`: el imprevisto de Fraude
@@ -17,7 +18,7 @@ Este repo es material de clase. Además de la lista blanca de `AGENTS.md`, se ve
 
 `README.md` incluye, además de instalación y comandos, qué es el POC y el estado por sesión.
 
-Se puede mantener `.gitignore` con `.env`, `.venv`, cachés y artefactos de Python.
+Se puede mantener `.gitignore` con `.env`, `.venv`, cachés, artefactos de Python y `data/fotos/`.
 
 El resto de la sección 1 se cumple: este archivo, `docs/architecture_c4.md`, `docs/changelog_backend.md` y `docs/index.md`.
 
@@ -89,3 +90,15 @@ Implementada en este repo el 2026-12-12. La configuración de Keycloak queda pen
 - El `GET` del CRM simulado, en el puerto 8001, sigue abierto: es el partner de HO1. El liquidador entra por la API.
 - El log anota el motivo (`secreto_rechazado`, `identidad_rechazada`). No anota el secreto, el token, el client secret, el relato ni la patente.
 - No se sumó una dependencia. La introspección usa `urllib`, igual que el cliente del CRM.
+
+## M3 HO3. Compliance
+
+Implementada en este repo el 2026-12-14.
+
+- Las fotos no pasan por el agente. Viven en `data/fotos/` (gitignored). El CRM solo acepta `FOTO-` y cinco caracteres en `DOC_ADJ`.
+- El enlace de `siguiente_paso` es de subida, HMAC-SHA256, cinco minutos, `uso=subir`. No abre la lectura. Ver la foto es `GET /api/v1/fotos/{id}` con el token de HO2 o con `uso=ver`.
+- `PAT_VEH` en la tool deja los últimos tres caracteres. El cuerpo que se registra en el CRM sigue completo. El enmascarado cubre Mercosur (`AA123BB`) y el formato anterior (`ABC123`), más los de la muestra.
+- Las trazas pasan por `emitir`. Sin `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` y `LANGFUSE_BASE_URL` (o `LANGFUSE_HOST` de respaldo), solo el log local. Con esas variables, POST a `/api/public/ingestion` con Basic Auth, timeout 2 s. Un fallo no cambia la respuesta de la tool.
+- El error de demo está en `guardar_ingenuo`, `ajustar_ingenuo` y `emitir_ingenuo`. El imprevisto es `sp_m3_fotos`.
+- No se sumó el SDK de Langfuse (MIT): el POST usa `urllib`. HMAC y el almacén son biblioteca estándar.
+- El chat de Faro queda como riesgo residual en `docs/seguridad.md`.

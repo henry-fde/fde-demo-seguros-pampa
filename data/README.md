@@ -14,6 +14,7 @@ Si editas el CSV o el JSON a mano, ese comando los vuelve a la semilla.
 - `campos_crm.yaml`: campos del legajo en el CRM del partner. HO1 no los lee. HO2 los usa para pedirlos como los carga el armado del legajo. En M3 es el contrato documentado.
 - `crm_simulado.yaml`: tope, fallos transitorios, espera y campos extra que exige el CRM simulado. Cada pedido lo vuelve a leer. El imprevisto `sp_m3_campos_obligatorios` agrega `CANAL_AVISO` en `exigir_ademas`.
 - `secretos_tool.yaml`: secretos ficticios de la demo local de M3 HO2. Cada llamada de la tool lo vuelve a leer. Con `PAMPA_ENTORNO=produccion` no se lee. La rotación del servicio publicado vive en `TOOL_SECRET`.
+- `fotos/`: bytes de `FOTO-XXXXX` en local. No se versiona. El imprevisto `sp_m3_fotos` es guardar ahí en claro o publicar una URL.
 
 ## Suciedad a propósito
 

@@ -11,6 +11,7 @@ from typing import Any, Literal
 from urllib.parse import urlparse
 
 from pampa.catalogo import cargar_campos_crm, cargar_reglas_crm
+from pampa.config import Ajustes
 from pampa.guiar import preparar_registro
 from pampa.modelos import PedidoGuiado, RegistroCrm, ResultadoGuiado, registro_sin_intento
 from pampa.registro import logger_pampa
@@ -128,8 +129,9 @@ def entregar(
     crm_url: str,
     enviar: Enviador | None,
     dormir: Dormir,
+    cfg: Ajustes | None = None,
 ) -> ResultadoGuiado:
-    resultado, cuerpo = preparar_registro(directorio, pedido)
+    resultado, cuerpo = preparar_registro(directorio, pedido, cfg)
     if cuerpo is None or not crm_url:
         return resultado.model_copy(update={"registro": registro_sin_intento()})
     enviador = enviar if enviar is not None else (lambda carga: enviar_json(crm_url, carga))

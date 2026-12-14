@@ -16,26 +16,30 @@ C4Context
     System_Ext(faro, "Faro AI", "Constructor del agente sobre ElevenLabs")
     System_Ext(crm, "CRM de siniestros", "Lo opera un partner. Sigue sin conexión")
     System_Ext(keycloak, "Keycloak", "Realm seguros-pampa para esta demo y realm energia-litoral para el otro equipo")
+    System_Ext(langfuse, "Langfuse", "Trazas opcionales. Si no hay variables, no se llama")
 
     Rel(asegurado, faro, "Habla por chat")
     Rel(faro, asistente, "Llama a la tool", "HTTPS")
-    Rel(asistente, crmsim, "Registra el legajo", "HTTP")
+    Rel(asistente, crmsim, "Registra el legajo, sin la foto", "HTTP")
     Rel(asistente, armador, "Devuelve faltantes, el legajo y el registro")
-    Rel(liquidador, asistente, "Consulta el legajo", "HTTPS")
+    Rel(liquidador, asistente, "Consulta el legajo y las fotos", "HTTPS")
     Rel(asistente, keycloak, "Pregunta si el token sigue vigente", "HTTPS")
+    Rel(asistente, langfuse, "Trazas enmascaradas, si hay LANGFUSE_*", "HTTPS")
+    Rel(asegurado, asistente, "Sube la foto con el enlace firmado", "HTTPS")
     Rel(armador, liquidador, "Entrega el legajo")
     Rel(armador, crm, "Carga el legajo a mano en el CRM real")
 ```
 
 | Elemento | Responsabilidad |
 | --- | --- |
-| Asegurado | Describe el hecho. En el chat no adjunta archivos |
+| Asegurado | Describe el hecho. En el chat no adjunta archivos. Carga la foto en el canal de Pampa |
 | Armador de legajo | Pide lo que falta y mira si el CRM simulado guardó el legajo |
 | Liquidador | Decide la cobertura. Ve el legajo si Keycloak lo reconoce en el realm `seguros-pampa` con el rol `liquidador` |
 | Keycloak | Identidad del liquidador. Segundo servicio del proyecto SIGEC. Lo configura el otro repo |
 | Asistente de denuncia | Pre-valida y, si no falta nada, arma el legajo y lo registra en el CRM simulado |
 | CRM simulado | Acepta el legajo con tope, errores transitorios y campos exigidos. Solo local |
 | Faro AI | Aloja el agente. El instructor pega prompt y tool. Esta sesión no lo usa |
+| Langfuse | Trazas opcionales. Sin variables, el backend no lo llama |
 | CRM de siniestros | Sistema externo del partner. Sigue sin conexión |
 
 ## 2. Contenedores
@@ -52,14 +56,19 @@ C4Container
     Container(api, "API HTTP", "FastAPI en Railway", "Tool guiada, salud y consulta del legajo")
     Container(crmsim, "CRM simulado", "FastAPI, solo local", "Tope, 503 y campos exigidos")
     ContainerDb(muestra, "Datos de muestra", "CSV, JSON y YAML", "Pólizas, denuncias, catálogo y secretos de demo")
+    ContainerDb(fotos, "Almacén de fotos", "Archivos locales", "Bytes de FOTO-XXXXX, fuera de git")
     Container_Ext(idp, "Keycloak", "Imagen oficial en Railway", "Realm seguros-pampa, cliente pampa-liquidadores")
+    Container_Ext(langfuse, "Langfuse", "SaaS u origen propio", "Ingestion opcional")
 
     Rel(operador, cli, "Usa", "Terminal")
     Rel(operador, faro, "Pega prompt y tool")
     Rel(asegurado, faro, "Chatea")
     Rel(faro, api, "POST /api/v1/denuncias/guiada", "HTTPS JSON")
-    Rel(liquidador, api, "GET /api/v1/legajos/{id}", "HTTPS")
+    Rel(liquidador, api, "GET legajo y GET foto", "HTTPS")
+    Rel(asegurado, api, "PUT foto con firma de subida", "HTTPS")
     Rel(api, idp, "Introspección del token", "HTTPS")
+    Rel(api, fotos, "Lee y escribe", "Archivos")
+    Rel(api, langfuse, "POST ingestion, si hay claves", "HTTPS")
     Rel(cli, crmsim, "pampa registrar", "HTTP JSON")
     Rel(api, crmsim, "POST y GET /api/v1/legajos", "HTTP JSON")
     Rel(cli, muestra, "Lee y regenera", "Archivos")
@@ -70,7 +79,8 @@ C4Container
 | Contenedor | Tecnología | Responsabilidad |
 | --- | --- | --- |
 | CLI pampa | Python 3.12 | `pampa datos`, `pampa revisar`, `pampa legajo` y `pampa registrar`. Solo local |
-| API HTTP | FastAPI en Railway | `POST /api/v1/denuncias/guiada`, `GET /api/v1/salud` y `GET /api/v1/legajos/{id}`. En local también sirve la revisión de HO1. Si `CRM_BASE_URL` está vacío, no llama al CRM |
+| API HTTP | FastAPI en Railway | Tool guiada, salud, legajo del liquidador y fotos (subida firmada y vista). En local también sirve la revisión de HO1 |
+| Almacén de fotos | Archivos en `data/fotos/` | Bytes por `FOTO-XXXXX`. No viaja en git ni en el CRM |
 | CRM simulado | FastAPI, proceso aparte en el puerto 8001 | Guarda el legajo en memoria, con tope, 503 y campos exigidos. No está publicado |
 | Agente Faro | ElevenLabs, externo | Conversa. Llama a la tool con el secreto en un encabezado. Sigue apuntando al servicio de `main` |
 | Keycloak | Imagen oficial, servicio aparte en el proyecto SIGEC | Emite el token del liquidador y responde la introspección. El cliente de esta demo es `pampa-liquidadores`. La configuración no está en este repo |
@@ -90,6 +100,9 @@ C4Component
         Component(cli, "CLI", "argparse", "Comandos datos, revisar, legajo y registrar")
         Component(http, "API HTTP", "FastAPI", "Rutas, secreto y errores")
         Component(identidad, "Identidad", "Python", "Relee el secreto de la tool y vuelve a preguntar el token")
+        Component(fotos, "Fotos", "Python", "Almacén local y enlaces HMAC de subida o de vista")
+        Component(mascara, "Enmascarado", "Python", "Patentes y nombres fuera de logs, trazas y tool")
+        Component(trazas, "Trazas", "Python", "Log local y Langfuse opcional")
         Component(guiada, "Denuncia guiada", "Python", "Legajo desde lo que dijo el chat")
         Component(registro, "Cliente del CRM", "Python", "Reintentos con tope. Solo un 2xx registra")
         Component(crmapp, "App del CRM", "FastAPI", "Memoria, tope, 503 y campos exigidos")
@@ -104,8 +117,13 @@ C4Component
     Rel(cli, nucleo, "Pide la revisión")
     Rel(cli, guiada, "Compara el legajo, sin secreto")
     Rel(cli, registro, "pampa registrar")
-    Rel(http, identidad, "Autoriza la tool y el legajo")
+    Rel(http, identidad, "Autoriza la tool, el legajo y la vista de fotos")
     Rel(identidad, idp, "Introspección", "HTTPS")
+    Rel(http, fotos, "PUT y GET de fotos")
+    Rel(http, trazas, "Emite después de la tool")
+    Rel(trazas, mascara, "Enmascara")
+    Rel(guiada, mascara, "Recorta PAT_VEH hacia Faro")
+    Rel(guiada, fotos, "Reserva el enlace de subida")
     Rel(http, guiada, "POST guiada")
     Rel(http, registro, "Si hay CRM_BASE_URL")
     Rel(http, nucleo, "POST revisar, solo local")
@@ -127,6 +145,9 @@ C4Component
 | CLI | Entrada de terminal, revisión local, comparación de legajos y registro sin secreto |
 | API HTTP | Secreto, límite de pedidos, errores y las rutas publicadas |
 | Identidad | Compara el secreto de la tool en cada llamada y vuelve a preguntar si el token del liquidador sigue vigente |
+| Fotos | Guarda bytes, firma subida y vista, no pone URL en el CRM |
+| Enmascarado | Patentes argentinas y nombres de la muestra |
+| Trazas | Interfaz única. Langfuse no frena la tool |
 | Denuncia guiada | Traduce el chat a una revisión y, si no falta nada, arma el legajo |
 | Cliente del CRM | Entrega el legajo, reintenta solo lo transitorio y no da por registrado un rechazo |
 | App del CRM | Proceso del partner simulado. Memoria, tope, 503 y la lista `exigir_ademas` |

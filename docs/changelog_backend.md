@@ -1,5 +1,7 @@
 # Changelog del backend
 
+- [2026-12-14] [FEAT] Las fotos quedan en Seguros Pampa con enlace de subida firmado, y las patentes se enmascaran en la tool, los logs y las trazas.
+ Archivos modificados: .env.example, .gitignore, README.md, CLAUDE.md, decisiones.md, data/README.md, src/pampa/config.py, src/pampa/enmascarar.py, src/pampa/fotos.py, src/pampa/trazas.py, src/pampa/guiar.py, src/pampa/api.py, src/pampa/crm_cliente.py, src/pampa/cli.py, tests/test_enmascarar.py, tests/test_fotos.py, tests/test_trazas.py, tests/test_guiada.py, evals/escenarios.md, docs/demo-m3-ho3.md, docs/seguridad.md, docs/index.md, docs/architecture_c4.md, docs/architecture_decisions.md, docs/changelog_backend.md
 - [2026-12-13] [DOCS] La guía de HO2 queda en el guion que ya corre contra Keycloak con mapper de audiencia. El ADR conserva el porqué de `aud`.
  Archivos modificados: docs/demo-m3-ho2.md, docs/architecture_decisions.md, docs/changelog_backend.md
 - [2026-12-13] [DOCS] Keycloak 26 exige `aud` para introspeccionar el access token. Sin el mapper, el GET del legajo responde 401.

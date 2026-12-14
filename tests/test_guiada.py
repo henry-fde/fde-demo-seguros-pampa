@@ -115,7 +115,8 @@ def test_con_secreto_lista_para_revision(cliente_tool: TestClient) -> None:
     assert "liquidador" in cuerpo["siguiente_paso"]
     legajo = cuerpo["legajo"]
     assert legajo["numero_de_poliza"] == "POL-4G5JJ"
-    assert legajo["patente_del_vehiculo"] == "QQ002ZZ"
+    assert legajo["patente_del_vehiculo"] == "****2ZZ"
+    assert "QQ002ZZ" not in respuesta.text
     assert legajo["estado_del_legajo"] == "completa"
     assert all(doc["carga"] == "pendiente_de_carga" for doc in legajo["documentos"])
     _sin_veredicto(respuesta.text)
@@ -348,6 +349,7 @@ def test_produccion_no_expone_ho1() -> None:
     assert "/api/v1/denuncias/guiada" in rutas
     assert "/api/v1/salud" in rutas
     assert "/api/v1/legajos/{clm_id}" in rutas
+    assert "/api/v1/fotos/{foto_id}" in rutas
     with TestClient(aplicacion) as cliente:
         revisar = cliente.post(
             "/api/v1/denuncias/revisar",

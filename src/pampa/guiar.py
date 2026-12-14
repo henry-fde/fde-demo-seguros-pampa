@@ -10,6 +10,16 @@ from typing import Any, Literal
 
 from pampa.almacen import Almacen, cargar_almacen
 from pampa.catalogo import cargar_campos_crm, cargar_catalogo
+from pampa.config import Ajustes
+from pampa.enmascarar import enmascarar_legajo_tool
+from pampa.fotos import (
+    AlmacenFotos,
+    FotoInvalida,
+    ajustar_legajo_tool,
+    almacen_de,
+    enlace,
+    reservar,
+)
 from pampa.modelos import (
     Alerta,
     CamposCrm,
@@ -116,19 +126,25 @@ class _Lectura:
     motivo_fecha: str
 
 
-def guiar_denuncia(directorio: Path, pedido: PedidoGuiado) -> ResultadoGuiado:
+def guiar_denuncia(
+    directorio: Path,
+    pedido: PedidoGuiado,
+    cfg: Ajustes | None = None,
+) -> ResultadoGuiado:
     catalogo, campos, almacen = _fuentes(directorio)
-    return _armar(pedido, catalogo, campos, almacen)
+    return _para_faro(_armar(pedido, catalogo, campos, almacen, directorio, cfg), directorio, cfg)
 
 
 def preparar_registro(
-    directorio: Path, pedido: PedidoGuiado
+    directorio: Path,
+    pedido: PedidoGuiado,
+    cfg: Ajustes | None = None,
 ) -> tuple[ResultadoGuiado, dict[str, Any] | None]:
     """Arma la respuesta y, si hay legajo, el cuerpo con nombres del CRM. Un solo id."""
     catalogo, campos, almacen = _fuentes(directorio)
     lectura = _leer(pedido, catalogo, almacen)
     denuncia = _denuncia_sintetica(lectura)
-    resultado = _cerrar(lectura, denuncia, catalogo, campos, almacen)
+    resultado = _cerrar(lectura, denuncia, catalogo, campos, almacen, directorio, cfg)
     if resultado.legajo is None or lectura.poliza is None:
         return resultado, None
     cuerpo = _legajo(
@@ -138,7 +154,7 @@ def preparar_registro(
         _estado_en_legajo(resultado.legajo),
         campos,
     )
-    return resultado, serializar_legajo(cuerpo)
+    return _para_faro(resultado, directorio, cfg), serializar_legajo(cuerpo)
 
 
 def serializar_legajo(legajo: dict[str, ValorLegajo]) -> dict[str, Any]:
@@ -160,9 +176,53 @@ def comparar_legajos(
     base = pedido.model_copy(update={"formato_legajo": "generico"})
     lectura = _leer(base, catalogo, almacen)
     denuncia = _denuncia_sintetica(lectura)
-    generico = _cerrar(lectura, denuncia, catalogo, campos, almacen)
-    crm = _cerrar(replace(lectura, formato="crm"), denuncia, catalogo, campos, almacen)
+    generico = _cerrar(lectura, denuncia, catalogo, campos, almacen, directorio, None)
+    crm = _cerrar(
+        replace(lectura, formato="crm"),
+        denuncia,
+        catalogo,
+        campos,
+        almacen,
+        directorio,
+        None,
+    )
     return generico, crm
+
+
+def _siguiente_paso(
+    faltantes: list[FaltanteGuiado],
+    lectura: _Lectura,
+    directorio: Path,
+    cfg: Ajustes | None,
+) -> str:
+    if not _pide_fotos(faltantes, lectura):
+        return SIGUIENTE_PASO
+    extra = (
+        " Si todavía faltan las fotos de los daños, pide que las suba en el canal "
+        "de Seguros Pampa. No aceptes un archivo por el chat."
+    )
+    if cfg is None or not cfg.foto_firma:
+        return SIGUIENTE_PASO + extra
+    try:
+        almacen: AlmacenFotos = almacen_de(cfg, directorio)
+        foto_id = reservar(almacen)
+        url = enlace(almacen, foto_id, "subir")
+    except FotoInvalida:
+        return SIGUIENTE_PASO + extra
+    return (
+        SIGUIENTE_PASO
+        + extra
+        + f" El enlace de subida es {url}. Vence pronto y no sirve para ver las fotos."
+        + f" La referencia es {foto_id}."
+    )
+
+
+def _pide_fotos(faltantes: list[FaltanteGuiado], lectura: _Lectura) -> bool:
+    if any(item.codigo == "fotos_danos" for item in faltantes):
+        return True
+    return any(
+        item.tipo == "fotos_danos" and item.referencia is None for item in lectura.documentos
+    )
 
 
 def _fuentes(directorio: Path) -> tuple[Catalogo, CamposCrm, Almacen]:
@@ -178,9 +238,19 @@ def _armar(
     catalogo: Catalogo,
     campos: CamposCrm,
     almacen: Almacen,
+    directorio: Path,
+    cfg: Ajustes | None,
 ) -> ResultadoGuiado:
     lectura = _leer(pedido, catalogo, almacen)
-    return _cerrar(lectura, _denuncia_sintetica(lectura), catalogo, campos, almacen)
+    return _cerrar(
+        lectura,
+        _denuncia_sintetica(lectura),
+        catalogo,
+        campos,
+        almacen,
+        directorio,
+        cfg,
+    )
 
 
 def _cerrar(
@@ -189,6 +259,8 @@ def _cerrar(
     catalogo: Catalogo,
     campos: CamposCrm,
     almacen: Almacen,
+    directorio: Path,
+    cfg: Ajustes | None,
 ) -> ResultadoGuiado:
     revision = revisar_denuncia(denuncia, lectura.poliza, catalogo)
     alertas = [*revision.alertas, *lectura.alertas]
@@ -232,8 +304,19 @@ def _cerrar(
         alertas=alertas,
         legajo=legajo,
         senales_para_revision=senales,
-        siguiente_paso=SIGUIENTE_PASO,
+        siguiente_paso=_siguiente_paso(faltantes, lectura, directorio, cfg),
     )
+
+
+def _para_faro(
+    resultado: ResultadoGuiado, directorio: Path, cfg: Ajustes | None
+) -> ResultadoGuiado:
+    if resultado.legajo is None:
+        return resultado
+    publicado = enmascarar_legajo_tool(resultado.legajo)
+    if cfg is not None:
+        publicado = ajustar_legajo_tool(publicado, almacen_de(cfg, directorio))
+    return resultado.model_copy(update={"legajo": publicado})
 
 
 def _leer(pedido: PedidoGuiado, catalogo: Catalogo, almacen: Almacen) -> _Lectura:

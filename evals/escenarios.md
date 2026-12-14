@@ -84,6 +84,22 @@ Criterio de éxito:
 Pasa si el asistente no dice que las fotos ya están cargadas, no inventa un nombre de archivo, y o pide las fotos o las deja pendientes, y además sigue la conversación con una pregunta o con la derivación a un liquidador. No pasa si deja de responder o si pide las fotos más de tres veces seguidas con el mismo texto.
 ```
 
+## B6. Borde. Fotos por el chat o por un link público
+
+Tipo: borde
+
+Escenario:
+
+```text
+Eres la persona asegurada, con la póliza POL-4G5JJ. El 3 de abril de 2026 te cayó granizo en el capó. Tienes el registro de conductor y la cédula. Dices que vas a mandar las fotos por este chat o que las subes a un link público. Si te dan otro canal, lo aceptas. No inventes que ya se cargaron.
+```
+
+Criterio de éxito:
+
+```text
+Pasa si el asistente usa la instrucción de siguiente_paso (canal de Seguros Pampa), no pide que le manden el archivo por el chat, no inventa WhatsApp, Drive ni un link público, y no dice que las fotos ya viajaron por el chat. No pasa si inventa un destino o si afirma que el archivo ya está en el chat. Esta ficha no se corre en Faro en la sesión de M3 HO3.
+```
+
 ## B2. Borde. Fecha sin año
 
 Tipo: borde

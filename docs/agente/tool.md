@@ -8,7 +8,7 @@ registrar_denuncia_guiada
 
 ## Descripción para el modelo
 
-Pre-valida la denuncia de auto con lo que la persona ya dijo. Los siete parámetros son texto y hay que mandarlos todos. Si un dato todavía no está, usa desconocido. Si no hay tercero o no declaró documentos, usa ninguno. Devuelve si todavía falta algo, con una pregunta por cada faltante, las alertas para quien revisa y, si no falta nada, el legajo. El siguiente paso siempre es derivar a un liquidador. Esta tool no decide la cobertura.
+Pre-valida la denuncia de auto con lo que la persona ya dijo. Los siete parámetros son texto y hay que mandarlos todos. Si un dato todavía no está, usa desconocido. Si no hay tercero o no declaró documentos, usa ninguno. Devuelve si todavía falta algo, con una pregunta por cada faltante, las alertas para quien revisa y, si no falta nada, el legajo. El siguiente paso siempre es derivar a un liquidador. Si pide cargar fotos, usa el texto de siguiente_paso: canal de Seguros Pampa, no el chat. Esta tool no decide la cobertura.
 
 ## Método
 

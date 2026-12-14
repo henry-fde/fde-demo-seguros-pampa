@@ -6,6 +6,8 @@ El «antes» es la v5 del constructor (prompt de v3, modo texto). El «después�
 
 F5, en `escenarios.md`, es el caso de la demo de HO4. Se corrió en la v7 del constructor, con `docs/agente/prompt-v5.md`. Pasó.
 
+B6, en `escenarios.md`, es el caso de M3 HO3: las fotos no van por el chat. Está definido. En esa sesión no se corre en Faro.
+
 Los JSON están en `evals/resultados-v3.json` (primeras corridas, 13), `evals/resultados-v4.json` (19, acumuladas hasta HO3) y `evals/resultados-v5.json` (20, acumuladas: las anteriores más F5). La revisión local de HO1 sigue en `src/pampa` y `tests/`. Esta carpeta no la reemplaza.
 
 | Escenario | Tipo | Criterio | v5 | v6 | v7 | Acción tomada |

@@ -97,3 +97,9 @@ Registro que se muestra en clase. El registro técnico del repo está en `docs/a
 - Atajo: pedir el token con usuario y contraseña (Direct Access Grants) es un atajo de la demo. Un SSO real usa el flujo del navegador.
 - Alternativa descartada: usar el client secret de Keycloak como secreto de la tool, o dar por bueno un token la primera vez y no volver a preguntar.
 - Por qué: una credencial de máquina y una identidad de persona se revocan por caminos distintos. En local, la lista de secretos de la demo se relee en cada llamada. En el servicio publicado, la rotación es la variable `TOOL_SECRET`. El guion está en `docs/demo-m3-ho2.md`. Keycloak se configura en el otro repo, en una tarea aparte.
+
+## 2026-12-14. Fotos en Pampa y patentes enmascaradas
+
+- Decisión: las fotos entran por un canal de Seguros Pampa, con enlace de subida firmado y de corta duración. Verlas es del liquidador. El CRM solo guarda `FOTO-XXXXX`. La tool recorta `PAT_VEH`. Logs y trazas salen enmascarados. Langfuse es opcional y no frena la respuesta.
+- Alternativa descartada: pedir el archivo por el chat, poner una URL pública en el legajo, o validar el JWT sin introspección para no preguntar a Keycloak.
+- Por qué: las fotos traen daños y a veces terceros. Faro no es el almacén. El chat sigue siendo un residuo: el texto llega a ElevenLabs antes de este backend. El modelo de amenazas está en `docs/seguridad.md`. El guion está en `docs/demo-m3-ho3.md`. El imprevisto es `sp_m3_fotos`.

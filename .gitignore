@@ -1,5 +1,6 @@
 .env
 .venv/
+data/fotos/
 __pycache__/
 *.py[cod]
 .pytest_cache/

@@ -233,6 +233,7 @@ def _registrar(directorio: object, ajustes: Ajustes, args: argparse.Namespace) -
         crm_url=ajustes.crm_url,
         enviar=None,
         dormir=time.sleep,
+        cfg=ajustes,
     )
     print(formatear_registro(resultado))
     return 0

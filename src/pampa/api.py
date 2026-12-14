@@ -4,14 +4,26 @@ import re
 import time
 from typing import cast
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from pampa.config import Ajustes
 from pampa.crm_cliente import Enviador, entregar
+from pampa.fotos import (
+    AlmacenFotos,
+    FotoAusente,
+    FotoInvalida,
+    almacen_de,
+    enlace,
+    firma_vigente,
+    guardar,
+    leer,
+    leer_publico,
+    tope_bytes,
+)
 from pampa.identidad import (
     Consultor,
     Fuentes,
@@ -37,6 +49,7 @@ from pampa.modelos import (
 from pampa.registro import configurar_registro, logger_pampa
 from pampa.rutas import directorio_datos
 from pampa.servicio import DenunciaNoEncontrada, revisar_denuncia_recibida, revisar_por_id
+from pampa.trazas import emitir
 
 _log = logger_pampa("api")
 _PATRON_DENUNCIA = re.compile(PATRON_DENUNCIA)
@@ -65,7 +78,7 @@ def crear_app(ajustes: Ajustes | None = None) -> FastAPI:
             CORSMiddleware,
             allow_origins=cfg.origenes(),
             allow_credentials=False,
-            allow_methods=["POST", "GET", "OPTIONS"],
+            allow_methods=["POST", "GET", "PUT", "OPTIONS"],
             allow_headers=["Content-Type", "Accept"],
         )
     app.add_middleware(IdentificadorDePedido)
@@ -107,13 +120,26 @@ def crear_app(ajustes: Ajustes | None = None) -> FastAPI:
         try:
             bruto = getattr(request.app.state, "enviar_crm", None)
             enviador = cast(Enviador, bruto) if callable(bruto) else None
-            return entregar(
-                directorio_datos(cfg_pedido),
+            directorio = directorio_datos(cfg_pedido)
+            resultado = entregar(
+                directorio,
                 pedido,
                 crm_url=cfg_pedido.crm_url,
                 enviar=enviador,
                 dormir=time.sleep,
+                cfg=cfg_pedido,
             )
+            emitir(
+                cfg_pedido,
+                "denuncia_guiada",
+                {
+                    "estado": resultado.estado,
+                    "relato": pedido.relato,
+                    "poliza_o_patente": pedido.poliza_o_patente,
+                    "tercero": pedido.tercero,
+                },
+            )
+            return resultado
         except FileNotFoundError:
             raise StarletteHTTPException(
                 status_code=500,
@@ -146,6 +172,79 @@ def crear_app(ajustes: Ajustes | None = None) -> FastAPI:
             )
         _log.info("legajo_consultado", extra={"contexto": {"id": clm_id}})
         return consultado
+
+    @app.put("/api/v1/fotos/{foto_id}")
+    async def subir_foto(
+        foto_id: str,
+        request: Request,
+        uso: str = Query(default=""),
+        exp: str = Query(default=""),
+        sig: str = Query(default=""),
+    ) -> JSONResponse:
+        cfg_pedido = _ajustes(request)
+        almacen = _almacen_fotos(request, cfg_pedido)
+        if uso != "subir" or not firma_vigente(almacen, foto_id, "subir", exp, sig):
+            raise StarletteHTTPException(status_code=401, detail="No autorizado.")
+        bruto = await request.body()
+        if len(bruto) > tope_bytes():
+            raise StarletteHTTPException(status_code=413, detail="El archivo supera el tope.")
+        try:
+            publica = guardar(almacen, foto_id, bruto)
+        except FotoInvalida:
+            raise StarletteHTTPException(
+                status_code=400,
+                detail="No se pudo guardar la foto.",
+            ) from None
+        cuerpo: dict[str, str] = {"id": foto_id, "estado": "cargado"}
+        if publica:
+            cuerpo["enlace_publico"] = publica
+        return JSONResponse(cuerpo)
+
+    @app.get("/api/v1/fotos/{foto_id}")
+    def ver_foto(
+        foto_id: str,
+        request: Request,
+        uso: str = Query(default=""),
+        exp: str = Query(default=""),
+        sig: str = Query(default=""),
+    ) -> Response:
+        cfg_pedido = _ajustes(request)
+        almacen = _almacen_fotos(request, cfg_pedido)
+        if firma_vigente(almacen, foto_id, "ver", exp, sig):
+            if uso != "ver":
+                raise StarletteHTTPException(status_code=401, detail="No autorizado.")
+        else:
+            decision = autorizar(_acceso_legajo(request), _fuentes(request, cfg_pedido))
+            if decision.status != 200:
+                raise StarletteHTTPException(status_code=decision.status, detail=decision.detalle)
+        try:
+            bruto = leer(almacen, foto_id)
+        except (FotoInvalida, FotoAusente):
+            raise StarletteHTTPException(status_code=404, detail="No existe la foto.") from None
+        return Response(content=bruto, media_type="application/octet-stream")
+
+    @app.post("/api/v1/fotos/{foto_id}/enlace")
+    def enlace_ver(foto_id: str, request: Request) -> JSONResponse:
+        cfg_pedido = _ajustes(request)
+        decision = autorizar(_acceso_legajo(request), _fuentes(request, cfg_pedido))
+        if decision.status != 200:
+            raise StarletteHTTPException(status_code=decision.status, detail=decision.detalle)
+        almacen = _almacen_fotos(request, cfg_pedido)
+        try:
+            url = enlace(almacen, foto_id, "ver")
+        except FotoInvalida:
+            raise StarletteHTTPException(status_code=401, detail="No autorizado.") from None
+        return JSONResponse({"enlace": url})
+
+    @app.get("/api/v1/publico/fotos/{foto_id}")
+    def ver_foto_publica(foto_id: str, request: Request) -> Response:
+        cfg_pedido = _ajustes(request)
+        almacen = _almacen_fotos(request, cfg_pedido)
+        try:
+            bruto = leer_publico(almacen, foto_id)
+        except (FotoInvalida, FotoAusente):
+            raise StarletteHTTPException(status_code=404, detail="No existe la foto.") from None
+        return Response(content=bruto, media_type="application/octet-stream")
 
     if not publicada:
 
@@ -231,6 +330,17 @@ def _memoria(request: Request) -> MemoriaIngenua:
         memoria = MemoriaIngenua()
         request.app.state.memoria_ingenua = memoria
     return memoria
+
+
+def _almacen_fotos(request: Request, cfg: Ajustes) -> AlmacenFotos:
+    try:
+        directorio = directorio_datos(cfg)
+    except FileNotFoundError:
+        raise StarletteHTTPException(
+            status_code=500,
+            detail="No se pudo completar la revisión.",
+        ) from None
+    return almacen_de(cfg, directorio)
 
 
 def _cuerpo(detalle: str, status_code: int) -> dict[str, str | int]:
