@@ -1,5 +1,11 @@
 # Changelog del backend
 
+- [2026-12-15] [FIX] Las pruebas no exportan a Langfuse aunque el `.env` tenga `LANGFUSE_*`.
+ Archivos modificados: tests/conftest.py, tests/test_trazas.py, pyproject.toml, docs/changelog_backend.md
+- [2026-12-15] [FIX] El exportador de trazas usa OTLP: Langfuse Cloud ya no acepta `/api/public/ingestion`.
+ Archivos modificados: src/pampa/trazas.py, tests/test_trazas.py, docs/demo-m3-ho4.md, docs/runbook.md, docs/architecture_decisions.md, docs/architecture_c4.md, decisiones.md, docs/changelog_backend.md
+- [2026-12-15] [DOCS] Langfuse Cloud autentica la lectura y rechaza la ingestion v3 con 410.
+ Archivos modificados: docs/demo-m3-ho4.md, docs/runbook.md, docs/changelog_backend.md
 - [2026-12-14] [DOCS] La jefa de IT de Seguros Pampa queda como Valeria Ortiz.
  Archivos modificados: docs/runbook.md, docs/handoff.md, docs/demo-m3-ho4.md, docs/changelog_backend.md
 - [2026-12-14] [DOCS] El CRM caído en Windows deja `timeout` en el registro, no solo `conexion`.

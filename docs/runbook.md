@@ -64,7 +64,7 @@ Sin `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` y `LANGFUSE_BASE_URL` (o `LANGF
 1. Cargá las tres variables en el proceso de la API. No las imprimas.
 2. Reiniciá la API.
 3. Dispará una denuncia de prueba y un registro al CRM.
-4. En Langfuse deberían aparecer los mismos nombres de traza, con patentes ya enmascaradas.
+4. `emitir` manda OTLP a `POST /api/public/otel/v1/traces`. En Langfuse, `GET /api/public/v2/observations` lista las mismas trazas (`registro_crm`, `denuncia_guiada`, `latencia_pedido`), con patentes y nombres ya enmascarados.
 5. Si Langfuse no responde, la tool no se corta: queda `traza_langfuse_local` en el log.
 
 ## ¿Quién atiende a las 3 AM?

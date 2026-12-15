@@ -104,6 +104,12 @@ Registro que se muestra en clase. El registro técnico del repo está en `docs/a
 - Alternativa descartada: pedir el archivo por el chat, poner una URL pública en el legajo, o validar el JWT sin introspección para no preguntar a Keycloak.
 - Por qué: las fotos traen daños y a veces terceros. Faro no es el almacén. El chat sigue siendo un residuo: el texto llega a ElevenLabs antes de este backend. El modelo de amenazas está en `docs/seguridad.md`. El guion está en `docs/demo-m3-ho3.md`. El imprevisto es `sp_m3_fotos`.
 
+## 2026-12-15. Trazas a Langfuse por OTLP
+
+- Decisión: `emitir` deja de llamar a `/api/public/ingestion` (410 en Cloud desde el 16/11/2026) y manda un span OTLP JSON a `/api/public/otel/v1/traces`, con `urllib` y sin SDK.
+- Alternativa descartada: sumar el SDK oficial o OpenTelemetry SDK para un POST que ya cabe en la biblioteca estándar.
+- Por qué: las variables ya estaban; el canal viejo no entrega trazas al proyecto. El enmascarado sigue antes de exportar.
+
 ## 2026-12-14. Handoff a IT y runbook con guardia
 
 - Decisión: las trazas operativas (CRM, secretos, identidad, fotos, latencia) pasan por la misma interfaz `emitir` de HO3, enmascaradas. Langfuse queda documentado y apagado hasta que existan las variables. El runbook nombra guardia y escalamiento ficticios. El handoff a Valeria queda aprobado con condiciones de jefa de IT.

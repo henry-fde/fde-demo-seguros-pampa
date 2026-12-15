@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import json
+import time
 import urllib.error
 import urllib.request
 from base64 import b64encode
-from datetime import UTC, datetime
 from typing import Any
 from uuid import uuid4
 
@@ -16,6 +16,7 @@ from pampa.registro import logger_pampa
 
 _log = logger_pampa("trazas")
 _TIMEOUT_S = 2.0
+_RUTA_OTLP = "/api/public/otel/v1/traces"
 
 
 def emitir(cfg: Ajustes, nombre: str, carga: dict[str, Any]) -> None:
@@ -45,34 +46,58 @@ def _enviar(cfg: Ajustes, nombre: str, carga: dict[str, Any]) -> None:
         _log.warning("traza_langfuse_local")
 
 
-def _langfuse(cfg: Ajustes, origen: str, nombre: str, carga: dict[str, Any]) -> None:
-    ahora = datetime.now(UTC).isoformat()
-    lote = {
-        "batch": [
+def _lote_otlp(nombre: str, carga: dict[str, Any]) -> dict[str, Any]:
+    ahora_ns = str(time.time_ns())
+    entrada = json.dumps(carga, ensure_ascii=False)
+    return {
+        "resourceSpans": [
             {
-                "id": str(uuid4()),
-                "timestamp": ahora,
-                "type": "trace-create",
-                "body": {
-                    "id": str(uuid4()),
-                    "name": nombre,
-                    "timestamp": ahora,
-                    "input": carga,
+                "resource": {
+                    "attributes": [
+                        {"key": "service.name", "value": {"stringValue": "pampa"}},
+                    ]
                 },
+                "scopeSpans": [
+                    {
+                        "spans": [
+                            {
+                                "traceId": uuid4().hex,
+                                "spanId": uuid4().hex[:16],
+                                "name": nombre,
+                                "startTimeUnixNano": ahora_ns,
+                                "endTimeUnixNano": ahora_ns,
+                                "attributes": [
+                                    {
+                                        "key": "langfuse.observation.input",
+                                        "value": {"stringValue": entrada},
+                                    },
+                                    {
+                                        "key": "langfuse.observation.type",
+                                        "value": {"stringValue": "span"},
+                                    },
+                                ],
+                            }
+                        ]
+                    }
+                ],
             }
         ]
     }
-    crudo = json.dumps(lote).encode("utf-8")
+
+
+def _langfuse(cfg: Ajustes, origen: str, nombre: str, carga: dict[str, Any]) -> None:
+    crudo = json.dumps(_lote_otlp(nombre, carga)).encode("utf-8")
     token = b64encode(f"{cfg.langfuse_public_key}:{cfg.langfuse_secret_key}".encode()).decode(
         "ascii"
     )
     pedido = urllib.request.Request(
-        origen + "/api/public/ingestion",
+        origen.rstrip("/") + _RUTA_OTLP,
         data=crudo,
         headers={
             "Content-Type": "application/json",
             "Accept": "application/json",
             "Authorization": f"Basic {token}",
+            "x-langfuse-ingestion-version": "4",
         },
         method="POST",
     )

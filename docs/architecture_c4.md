@@ -58,7 +58,7 @@ C4Container
     ContainerDb(muestra, "Datos de muestra", "CSV, JSON y YAML", "Pólizas, denuncias, catálogo y secretos de demo")
     ContainerDb(fotos, "Almacén de fotos", "Archivos locales", "Bytes de FOTO-XXXXX, fuera de git")
     Container_Ext(idp, "Keycloak", "Imagen oficial en Railway", "Realm seguros-pampa, cliente pampa-liquidadores")
-    Container_Ext(langfuse, "Langfuse", "SaaS u origen propio", "Ingestion opcional")
+    Container_Ext(langfuse, "Langfuse", "SaaS u origen propio", "OTLP opcional")
 
     Rel(operador, cli, "Usa", "Terminal")
     Rel(operador, faro, "Pega prompt y tool")
@@ -68,7 +68,7 @@ C4Container
     Rel(asegurado, api, "PUT foto con firma de subida", "HTTPS")
     Rel(api, idp, "Introspección del token", "HTTPS")
     Rel(api, fotos, "Lee y escribe", "Archivos")
-    Rel(api, langfuse, "POST ingestion, si hay claves", "HTTPS")
+    Rel(api, langfuse, "POST OTLP /api/public/otel/v1/traces, si hay claves", "HTTPS")
     Rel(cli, crmsim, "pampa registrar", "HTTP JSON")
     Rel(api, crmsim, "POST y GET /api/v1/legajos", "HTTP JSON")
     Rel(cli, muestra, "Lee y regenera", "Archivos")

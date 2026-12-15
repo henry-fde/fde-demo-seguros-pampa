@@ -67,6 +67,10 @@ warn_required_dynamic_aliases = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = ["--import-mode=importlib"]
+markers = [
+    "langfuse_vivo: envía una traza real a Langfuse; desactivada por defecto",
+    "langfuse_exportador: ejercita el POST OTLP con urlopen falso",
+]
 filterwarnings = [
     "ignore:Using `httpx` with `starlette.testclient` is deprecated:starlette.exceptions.StarletteDeprecationWarning",
 ]

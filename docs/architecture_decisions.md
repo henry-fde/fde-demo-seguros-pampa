@@ -99,7 +99,7 @@ Implementada en este repo el 2026-12-14.
 - Las fotos no pasan por el agente. Viven en `data/fotos/` (gitignored). El CRM solo acepta `FOTO-` y cinco caracteres en `DOC_ADJ`.
 - El enlace de `siguiente_paso` es de subida, HMAC-SHA256, cinco minutos, `uso=subir`. No abre la lectura. Ver la foto es `GET /api/v1/fotos/{id}` con el token de HO2 o con `uso=ver`.
 - `PAT_VEH` en la tool deja los últimos tres caracteres. El cuerpo que se registra en el CRM sigue completo. El enmascarado cubre Mercosur (`AA123BB`) y el formato anterior (`ABC123`), más los de la muestra.
-- Las trazas pasan por `emitir`. Sin `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` y `LANGFUSE_BASE_URL` (o `LANGFUSE_HOST` de respaldo), solo el log local. Con esas variables, POST a `/api/public/ingestion` con Basic Auth, timeout 2 s. Un fallo no cambia la respuesta de la tool.
+- Las trazas pasan por `emitir`. Sin `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` y `LANGFUSE_BASE_URL` (o `LANGFUSE_HOST` de respaldo), solo el log local. Con esas variables, POST OTLP JSON a `/api/public/otel/v1/traces` con Basic Auth, `x-langfuse-ingestion-version: 4` y timeout 2 s. Un fallo no cambia la respuesta de la tool. `/api/public/ingestion` responde 410 en Langfuse Cloud desde el 16/11/2026.
 - El error de demo está en `guardar_ingenuo`, `ajustar_ingenuo` y `emitir_ingenuo`. El imprevisto es `sp_m3_fotos`.
 - No se sumó el SDK de Langfuse (MIT): el POST usa `urllib`. HMAC y el almacén son biblioteca estándar.
 - El chat de Faro queda como riesgo residual en `docs/seguridad.md`.
@@ -108,7 +108,7 @@ Implementada en este repo el 2026-12-14.
 
 Implementada en este repo el 2026-12-14.
 
-- `emitir` suma eventos operativos enmascarados: `registro_crm` (estado, intentos, código, `duracion_ms`), `secreto_rechazado`, `identidad_rechazada`, `foto_enlace_rechazado` (`vencido` o `firma`) y `latencia_pedido`. Langfuse sigue opcional: sin variables, solo el log local. Conectarla no pide cambio de código.
+- `emitir` suma eventos operativos enmascarados: `registro_crm` (estado, intentos, código, `duracion_ms`), `secreto_rechazado`, `identidad_rechazada`, `foto_enlace_rechazado` (`vencido` o `firma`) y `latencia_pedido`. Langfuse sigue opcional: sin variables, solo el log local. Con variables, el exportador de `trazas.py` usa OTLP, no el SDK.
 - El error de demo es documental: `docs/runbook_ingenuo.md` no responde quién atiende a las 3 AM. La versión que se deja es `docs/runbook.md`.
 - `docs/handoff.md` es la entrega a IT de Seguros Pampa. No describe el curso. La revisión con Valeria queda “aprobado con condiciones”.
 - Esta sesión no lleva imprevisto.
