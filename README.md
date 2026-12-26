@@ -13,6 +13,11 @@ La muestra refleja el caso de clase: 2.400 denuncias por mes, 35% completas al p
 - M3 HO1, en local: el backend registra el legajo en un CRM simulado. Un rechazo queda `no_registrado`. El proceso no está publicado. El guion está en `docs/demo-m3-ho1.md`.
 - M3 HO2, en local: un liquidador autenticado ve el legajo y el secreto de la tool se rota. Keycloak se configura en el otro repo. El guion está en `docs/demo-m3-ho2.md`.
 - M3 HO3, en local: las fotos entran por un canal de Pampa y las patentes se enmascaran. El guion está en `docs/demo-m3-ho3.md`. El modelo de amenazas está en `docs/seguridad.md`.
+- M3 HO4, en local: runbook, handoff a IT y trazas. El guion está en `docs/demo-m3-ho4.md`.
+- M4 HO1, en local: se mide el retorno del piloto de 8 semanas. El guion está en `docs/demo-m4-ho1.md`. El informe está en `docs/roi.md`.
+- M4 HO2, en local: demo a directivos. El guion está en `docs/demo-m4-ho2.md`.
+- M4 HO3, en local: del POC al contrato. El texto está en `docs/fase-2.md`. El guion está en `docs/demo-m4-ho3.md`.
+- M4 HO4, en local: objeciones y ensayo. El banco está en `docs/objeciones.md`. El guion está en `docs/demo-m4-ho4.md`.
 
 ## Instalación
 
@@ -72,6 +77,7 @@ uv run pampa legajo docs/agente/ejemplo-senales.json --comparar
 uv run uvicorn pampa.crm:app --host 127.0.0.1 --port 8001
 uv run uvicorn pampa.api:app --host 127.0.0.1 --port 8000
 uv run pampa registrar docs/agente/ejemplo-denuncia.json
+uv run pampa retorno
 uv run pytest
 uv run ruff check .
 uv run ruff format --check .
@@ -120,6 +126,14 @@ Volver a publicar la imagen para que Faro reciba las señales. Acceso aprobado a
 - [Cómo se corre la demo de M3 HO2](docs/demo-m3-ho2.md)
 - [Cómo se corre la demo de M3 HO3](docs/demo-m3-ho3.md)
 - [Cómo se corre la demo de M3 HO4](docs/demo-m3-ho4.md)
+- [Cómo se corre la demo de M4 HO1](docs/demo-m4-ho1.md)
+- [Cómo se corre la demo de M4 HO2](docs/demo-m4-ho2.md)
+- [Cómo se corre la demo de M4 HO3](docs/demo-m4-ho3.md)
+- [Cómo se corre la demo de M4 HO4](docs/demo-m4-ho4.md)
+- [Retorno del piloto](docs/roi.md)
+- [Fase 2](docs/fase-2.md)
+- [Objeciones](docs/objeciones.md)
+- [Retro del piloto](docs/retro.md)
 - [Runbook](docs/runbook.md)
 - [Handoff a IT](docs/handoff.md)
 - [Modelo de amenazas](docs/seguridad.md)

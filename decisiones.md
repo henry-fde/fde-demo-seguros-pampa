@@ -115,3 +115,15 @@ Registro que se muestra en clase. El registro técnico del repo está en `docs/a
 - Decisión: las trazas operativas (CRM, secretos, identidad, fotos, latencia) pasan por la misma interfaz `emitir` de HO3, enmascaradas. Langfuse queda documentado y apagado hasta que existan las variables. El runbook nombra guardia y escalamiento ficticios. El handoff a Valeria queda aprobado con condiciones de jefa de IT.
 - Alternativa descartada: Prometheus, SDK de Langfuse, o un imprevisto nuevo de esta sesión.
 - Por qué: IT tiene que ver que algo anda mal sin una cuenta de observabilidad lista, y tiene que saber a quién llamar a las 3 AM. El guion está en `docs/demo-m3-ho4.md`.
+
+## 2026-12-26. El retorno se mide sin pasar horas por caja
+
+- Decisión: el piloto de 8 semanas se mide con `pampa retorno`. El camino defensivo muestra 315 horas observadas, USD 6.300, y 225 horas ajustadas, USD 4.500. Lo atribuible es lo ajustado. El precio del piloto es USD 6.680. El ciclo guiado quedó en 33 días: no se llegó a 30. El sesgo de canal se declara: crudo +35 puntos, ajustado +25. La demora va aparte: 6 días ajustados × 600 × USD 6 = USD 21.600, estimación y no caja. USD 20 la hora y USD 6 por día abierto son cifras de Finanzas, no medidas en el piloto.
+- Alternativa descartada: sumar horas y días de ciclo como ahorro, ignorar el sesgo y proyectar a 2.400 denuncias.
+- Por qué: la gente eligió el canal y trajo casos más simples. Las horas liberadas no son nómina ahorrada. El informe está en `docs/roi.md`. El guion está en `docs/demo-m4-ho1.md`.
+
+## 2026-12-26. Fase 2 con tasa ajustada, sin aprobación automática
+
+- Decisión: la ampliación a 2.400 denuncias al mes usa 900 horas ajustadas, USD 18.000, contra USD 8.260 de precio. El caso se sostiene sin contar la demora. El legajo es el patrón de producto. Las señales solo asisten. Un precio mayor por más legajos completos no es motivo de salida.
+- Alternativa descartada: proyectar el 70% crudo, garantizar 30 días, aprobar siniestros chicos, o salir de la fase 2 solo porque el precio sube con más legajos completos.
+- Por qué: el piloto no llegó a 30 días y el 70% incluye el sesgo de canal. El texto está en `docs/fase-2.md`.

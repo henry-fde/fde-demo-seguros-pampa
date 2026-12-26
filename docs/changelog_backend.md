@@ -1,5 +1,11 @@
 # Changelog del backend
 
+- [2026-12-26] [FIX] El retorno usa las cifras de Finanzas: USD 20 la hora y USD 6 por día abierto. La demora va aparte. El ingenuo proyecta USD 140400.
+ Archivos modificados: src/pampa/retorno.py, tests/test_retorno.py, docs/roi.md, docs/fase-2.md, docs/demo-m4-ho1.md, docs/demo-m4-ho2.md, docs/demo-m4-ho3.md, docs/demo-m4-ho4.md, docs/guion_ingenuo.md, docs/fase-2-ingenua.md, docs/objeciones.md, docs/retro.md, docs/architecture_c4.md, docs/architecture_decisions.md, docs/changelog_backend.md, decisiones.md
+- [2026-12-26] [FEAT] El retorno atribuible usa 225 horas ajustadas. HO2 a HO4 quedan en guion, fase 2, objeciones y retro.
+ Archivos modificados: src/pampa/retorno.py, tests/test_retorno.py, docs/roi.md, docs/demo-m4-ho1.md, docs/demo-m4-ho2.md, docs/demo-m4-ho3.md, docs/demo-m4-ho4.md, docs/guion_ingenuo.md, docs/fase-2.md, docs/fase-2-ingenua.md, docs/objeciones.md, docs/retro.md, docs/respuesta-esquiva.md, docs/index.md, docs/architecture_decisions.md, docs/changelog_backend.md, decisiones.md, backlog.md, README.md
+- [2026-12-26] [FEAT] El piloto de 8 semanas se mide con pampa retorno: horas liberadas aparte del dinero, sesgo de canal y precio USD 6680.
+ Archivos modificados: src/pampa/piloto.py, src/pampa/retorno.py, src/pampa/cli.py, data/piloto/resultados_piloto.csv, data/README.md, tests/test_retorno.py, docs/roi.md, docs/demo-m4-ho1.md, docs/index.md, docs/architecture_c4.md, docs/architecture_decisions.md, docs/changelog_backend.md, decisiones.md, backlog.md, README.md, CLAUDE.md
 - [2026-12-15] [FIX] Las pruebas no exportan a Langfuse aunque el `.env` tenga `LANGFUSE_*`.
  Archivos modificados: tests/conftest.py, tests/test_trazas.py, pyproject.toml, docs/changelog_backend.md
 - [2026-12-15] [FIX] El exportador de trazas usa OTLP: Langfuse Cloud ya no acepta `/api/public/ingestion`.

@@ -8,7 +8,11 @@ Este repo es material de clase. Además de la lista blanca de `AGENTS.md`, se ve
 - `decisiones.md`
 - `backlog.md`
 - `docs/plan-sprint.md`
-- `docs/demo-ho1.md`, `docs/demo-ho2.md` y los `docs/demo-hoN.md` de las sesiones que sigan, incluido `docs/demo-ho4-guion-3min.md`, `docs/demo-m3-ho1.md`, `docs/demo-m3-ho2.md`, `docs/demo-m3-ho3.md` y `docs/demo-m3-ho4.md`
+- `docs/demo-ho1.md`, `docs/demo-ho2.md` y los `docs/demo-hoN.md` de las sesiones que sigan, incluido `docs/demo-ho4-guion-3min.md`, `docs/demo-m3-ho1.md`, `docs/demo-m3-ho2.md`, `docs/demo-m3-ho3.md`, `docs/demo-m3-ho4.md`, `docs/demo-m4-ho1.md`, `docs/demo-m4-ho2.md`, `docs/demo-m4-ho3.md` y `docs/demo-m4-ho4.md`
+- `docs/roi.md`: medición del piloto de M4 HO1, pedido en esa sesión
+- `docs/guion_ingenuo.md`: error en vivo de M4 HO2
+- `docs/fase-2.md` y `docs/fase-2-ingenua.md`: contrato y error en vivo de M4 HO3
+- `docs/objeciones.md`, `docs/retro.md` y `docs/respuesta-esquiva.md`: banco, retro y error en vivo de M4 HO4
 - `docs/seguridad.md`: modelo de amenazas de M3 HO3, pedido en esa sesión
 - `docs/runbook.md`, `docs/runbook_ingenuo.md` y `docs/handoff.md`: operación y entrega a IT, pedido en M3 HO4
 - `docs/agente/`: textos que se pegan en el constructor de Faro, y `ejemplo-denuncia.json` para la comparación en clase
@@ -113,3 +117,19 @@ Implementada en este repo el 2026-12-14.
 - `docs/handoff.md` es la entrega a IT de Seguros Pampa. No describe el curso. La revisión con Valeria queda “aprobado con condiciones”.
 - Esta sesión no lleva imprevisto.
 - No se sumó Prometheus ni el SDK de Langfuse.
+
+## M4 HO1. Medir el retorno
+
+Implementada en este repo el 2026-12-26.
+
+- El lote del piloto vive en `data/piloto/resultados_piloto.csv`. Semilla `20261226`. 1.200 denuncias ficticias, 8 semanas de ingreso, seguidas hasta el cierre. 600 por canal. Cierra 35% y 70% completas, 1,5 horas por incompleta y ciclo 41 y 33.
+- El canal guiado recibió más siniestros simples porque la gente eligió el canal. Crudo: +35 puntos de completas y 8 días menos. Ajustado a la mezcla tradicional: +25 puntos y 6 días menos. Por tipo, las completas mejoran menos que el crudo. El ciclo de robo parcial baja 10 días, con 40 casos guiados: no se generaliza.
+- `pampa retorno` llama a `retorno_defensivo`. Muestra 315 horas observadas, USD 6.300, y 225 horas ajustadas, USD 4.500. Lo atribuible es lo ajustado. El precio del piloto es USD 6.680: USD 2.500 al mes por 2 meses, más USD 4 por 420 legajos completos. No se llegó a los 30 días.
+- La demora va aparte, como estimación y no como caja: 6 días ajustados × 600 denuncias × USD 6 = USD 21.600. No se suma a las horas. Los reclamos ante el organismo de control no se midieron en el piloto.
+- `retorno_ingenuo` suma horas y demora como ahorro, ignora el sesgo y proyecta a 2.400. El desglose de USD 140.400 es USD 25.200 de horas más USD 115.200 de demora: 2.400 × 8 días × USD 6. No es el camino por defecto. La marca `# DEMO:` de `retorno` cambia la llamada.
+- USD 20 la hora y USD 6 por día abierto son cifras de Finanzas. No se midieron en el piloto.
+- No se sumó una dependencia. El CSV lo lee la biblioteca estándar.
+
+## M4 HO2, HO3 y HO4
+
+Documentos de clase, sin código nuevo de producto. HO2 es la demo a directivos. HO3 es `docs/fase-2.md`: 900 horas, USD 18.000 contra USD 8.260, con la tasa ajustada del 60%. El caso se sostiene sin contar la demora. La condición 5 sale si el costo por legajo completo supera lo acordado, o si se cobran legajos que un liquidador devuelve por incompletos. Un precio mayor por más legajos completos no es motivo de salida. HO4 es el banco de objeciones, la retro y el ensayo de 10 + 10.

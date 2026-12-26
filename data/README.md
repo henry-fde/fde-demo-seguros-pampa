@@ -15,6 +15,7 @@ Si editas el CSV o el JSON a mano, ese comando los vuelve a la semilla.
 - `crm_simulado.yaml`: tope, fallos transitorios, espera y campos extra que exige el CRM simulado. Cada pedido lo vuelve a leer. El imprevisto `sp_m3_campos_obligatorios` agrega `CANAL_AVISO` en `exigir_ademas`.
 - `secretos_tool.yaml`: secretos ficticios de la demo local de M3 HO2. Cada llamada de la tool lo vuelve a leer. Con `PAMPA_ENTORNO=produccion` no se lee. La rotación del servicio publicado vive en `TOOL_SECRET`.
 - `fotos/`: bytes de `FOTO-XXXXX` en local. No se versiona. El imprevisto `sp_m3_fotos` es guardar ahí en claro o publicar una URL.
+- `piloto/resultados_piloto.csv`: 1.200 denuncias ficticias del piloto de 8 semanas. 600 por canal. Semilla `20261226`. Cierra 35% y 70% completas, 1,5 horas por incompleta y ciclo 41 y 33. El guiado trae más siniestros simples. Lo lee `uv run pampa retorno`.
 
 ## Suciedad a propósito
 

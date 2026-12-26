@@ -1,4 +1,4 @@
-"""Comandos locales: generar la muestra, revisar denuncias y mostrar el legajo."""
+"""Comandos locales: muestra, revisión, legajo, registro y retorno del piloto."""
 
 import argparse
 import io
@@ -22,14 +22,16 @@ from pampa.modelos import (
     ResultadoRevision,
     ValorLegajo,
 )
+from pampa.piloto import cargar_piloto
 from pampa.registro import configurar_registro, logger_pampa
+from pampa.retorno import retorno
 from pampa.rutas import directorio_datos
 from pampa.servicio import DenunciaNoEncontrada, generar_muestra, revisar_por_id, revisar_todas
 
 _log = logger_pampa("cli")
 _PATRON_DENUNCIA = re.compile(r"^DEN-[A-Z0-9]{5}$")
 _CIERRE = "El estado no es un veredicto de cobertura."
-_COMANDOS = "Indica un comando: datos, revisar, legajo o registrar."
+_COMANDOS = "Indica un comando: datos, revisar, legajo, registrar o retorno."
 _HUECO = "   "
 _TITULO_GENERICO = "Genérico. Lo lee quien denuncia."
 _TITULO_CRM = "CRM. Lo carga Paula."
@@ -65,11 +67,18 @@ def ejecutar(argv: list[str] | None = None) -> int:
             return _legajo(directorio, args)
         if comando == "registrar":
             return _registrar(directorio, ajustes, args)
-    except FileNotFoundError:
+        if comando == "retorno":
+            return _retorno(directorio)
+    except FileNotFoundError as exc:
         _log.error("datos_no_encontrados")
-        print(
-            "No se encontraron los datos de muestra. Corre el comando desde la raíz del proyecto."
-        )
+        mensaje = str(exc)
+        if "resultados_piloto.csv" in mensaje:
+            print(mensaje)
+        else:
+            print(
+                "No se encontraron los datos de muestra. "
+                "Corre el comando desde la raíz del proyecto."
+            )
         return 1
     except ValueError as exc:
         _log.error("no_se_pudo_completar", extra={"contexto": {"mensaje": str(exc)}})
@@ -239,6 +248,14 @@ def _registrar(directorio: object, ajustes: Ajustes, args: argparse.Namespace) -
     return 0
 
 
+def _retorno(directorio: object) -> int:
+    if not isinstance(directorio, Path):
+        print("No se encontraron los datos de muestra.")
+        return 1
+    print(retorno(cargar_piloto(directorio)).texto)
+    return 0
+
+
 def _leer_pedido(archivo: object) -> PedidoGuiado | str:
     if not isinstance(archivo, str):
         return "Indica un archivo JSON con los siete textos de la tool."
@@ -345,6 +362,10 @@ def _parser() -> argparse.ArgumentParser:
         help="Registra el legajo en el CRM simulado, sin secreto ni créditos.",
     )
     registrar.add_argument("archivo", help="JSON con los siete textos de la tool.")
+    sub.add_parser(
+        "retorno",
+        help="Mide el piloto de 8 semanas. Horas liberadas no son dinero ahorrado.",
+    )
     return parser
 
 

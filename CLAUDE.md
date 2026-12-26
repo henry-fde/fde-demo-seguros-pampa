@@ -38,6 +38,7 @@ uv run pampa revisar DEN-DOC0Q
 uv run uvicorn pampa.crm:app --host 127.0.0.1 --port 8001
 uv run uvicorn pampa.api:app --host 127.0.0.1 --port 8000
 uv run pampa registrar docs/agente/ejemplo-denuncia.json
+uv run pampa retorno
 uv run pytest
 uv run ruff check .
 uv run mypy src tests

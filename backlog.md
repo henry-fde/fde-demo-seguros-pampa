@@ -33,6 +33,8 @@ Cerrado. Fraude pidió que automatizar no sume fraude. La tool marca señales fu
 5. M3 HO1, en la rama `m3`: el CRM simulado corre en local. No está publicado. El guion está en `docs/demo-m3-ho1.md`.
 6. M3 HO2, en la rama `m3`: el liquidador ve el legajo y el secreto de la tool se rota. El guion está en `docs/demo-m3-ho2.md`.
 7. M3 HO3, en la rama `m3`: fotos en Pampa y enmascarado. El guion está en `docs/demo-m3-ho3.md`. B6 está definido y no se corre en Faro en esa sesión.
+8. M4 HO1, en la rama `m4`: medir el retorno del piloto. El guion está en `docs/demo-m4-ho1.md`. El informe está en `docs/roi.md`.
+9. M4 HO2, HO3 y HO4, en la rama `m4`: demo a directivos, fase 2 y ensayo de objeciones. Los guiones están en `docs/demo-m4-ho2.md`, `docs/demo-m4-ho3.md` y `docs/demo-m4-ho4.md`.
 
 ## Fuera del scope
 

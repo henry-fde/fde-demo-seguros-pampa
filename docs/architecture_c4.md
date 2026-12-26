@@ -1,6 +1,6 @@
 # Arquitectura C4
 
-La CLI sigue en local. La tool de la denuncia guiada se publica en Railway. No hay base de datos en este repo. El CRM simulado corre en otro proceso, solo en local, y no está publicado. Keycloak es un sistema externo: el segundo servicio del proyecto SIGEC. Su configuración vive en el otro repo y esta sesión no lo despliega.
+La CLI sigue en local. La tool de la denuncia guiada se publica en Railway. No hay base de datos en este repo. El CRM simulado corre en otro proceso, solo en local, y no está publicado. Keycloak es un sistema externo: el segundo servicio del proyecto SIGEC. Su configuración vive en el otro repo y esta sesión no lo despliega. El retorno del piloto se mide en local, con `pampa retorno` y el CSV de `data/piloto/`.
 
 ## 1. Contexto
 
@@ -51,11 +51,11 @@ C4Container
     Person(operador, "Operador", "Corre la CLI y configura Faro y Railway")
     Person(asegurado, "Asegurado", "Habla con el agente")
     System_Ext(faro, "Agente Faro", "ElevenLabs", "Prompt, voz y tool HTTPS")
-    Container(cli, "CLI pampa", "Python 3.12", "Revisa, compara y registra en local")
+    Container(cli, "CLI pampa", "Python 3.12", "Revisa, compara, registra y mide el retorno en local")
     Person(liquidador, "Liquidador", "Ve el legajo y decide fuera del sistema")
     Container(api, "API HTTP", "FastAPI en Railway", "Tool guiada, salud y consulta del legajo")
     Container(crmsim, "CRM simulado", "FastAPI, solo local", "Tope, 503 y campos exigidos")
-    ContainerDb(muestra, "Datos de muestra", "CSV, JSON y YAML", "Pólizas, denuncias, catálogo y secretos de demo")
+    ContainerDb(muestra, "Datos de muestra", "CSV, JSON y YAML", "Pólizas, denuncias, catálogo, secretos de demo y piloto")
     ContainerDb(fotos, "Almacén de fotos", "Archivos locales", "Bytes de FOTO-XXXXX, fuera de git")
     Container_Ext(idp, "Keycloak", "Imagen oficial en Railway", "Realm seguros-pampa, cliente pampa-liquidadores")
     Container_Ext(langfuse, "Langfuse", "SaaS u origen propio", "OTLP opcional")
@@ -78,13 +78,13 @@ C4Container
 
 | Contenedor | Tecnología | Responsabilidad |
 | --- | --- | --- |
-| CLI pampa | Python 3.12 | `pampa datos`, `pampa revisar`, `pampa legajo` y `pampa registrar`. Solo local |
+| CLI pampa | Python 3.12 | `pampa datos`, `pampa revisar`, `pampa legajo`, `pampa registrar` y `pampa retorno`. Solo local |
 | API HTTP | FastAPI en Railway | Tool guiada, salud, legajo del liquidador y fotos (subida firmada y vista). En local también sirve la revisión de HO1 |
 | Almacén de fotos | Archivos en `data/fotos/` | Bytes por `FOTO-XXXXX`. No viaja en git ni en el CRM |
 | CRM simulado | FastAPI, proceso aparte en el puerto 8001 | Guarda el legajo en memoria, con tope, 503 y campos exigidos. No está publicado |
 | Agente Faro | ElevenLabs, externo | Conversa. Llama a la tool con el secreto en un encabezado. Sigue apuntando al servicio de `main` |
 | Keycloak | Imagen oficial, servicio aparte en el proyecto SIGEC | Emite el token del liquidador y responde la introspección. El cliente de esta demo es `pampa-liquidadores`. La configuración no está en este repo |
-| Datos de muestra | Archivos en `data/` | Lote ficticio, reglas del CRM simulado y secretos ficticios de la demo local. No es el CRM del partner |
+| Datos de muestra | Archivos en `data/` | Lote ficticio, reglas del CRM simulado, secretos ficticios de la demo local y el CSV del piloto. No es el CRM del partner |
 
 La CLI y la API son dos entradas del mismo paquete `pampa`. El CRM simulado es un tercer proceso del mismo paquete. En producción el proceso de la API no registra la ruta de HO1. Sí registra la consulta del legajo, y sin issuer queda cerrada. El CRM simulado no entra en esa imagen. Keycloak tampoco: corre en el proyecto SIGEC.
 
@@ -97,7 +97,8 @@ C4Component
     Container_Ext(idp, "Keycloak", "Railway", "Introspección del token")
 
     Container_Boundary(paquete, "Paquete pampa") {
-        Component(cli, "CLI", "argparse", "Comandos datos, revisar, legajo y registrar")
+        Component(cli, "CLI", "argparse", "Comandos datos, revisar, legajo, registrar y retorno")
+        Component(retorno, "Retorno", "Python", "Horas liberadas, demora estimada, sesgo de canal y precio del piloto")
         Component(http, "API HTTP", "FastAPI", "Rutas, secreto y errores")
         Component(identidad, "Identidad", "Python", "Relee el secreto de la tool y vuelve a preguntar el token")
         Component(fotos, "Fotos", "Python", "Almacén local y enlaces HMAC de subida o de vista")
@@ -112,6 +113,7 @@ C4Component
         Component(cat, "Catálogo", "YAML", "Documentos, campos CRM y reglas del simulado")
         Component(datos, "Almacén", "CSV y JSON", "Carga la muestra")
         Component(gen, "Generador", "Python", "Reescribe la muestra con semilla fija")
+        Component(piloto, "Piloto", "Python", "Lote de 8 semanas con semilla fija")
     }
 
     Rel(cli, nucleo, "Pide la revisión")
@@ -138,12 +140,17 @@ C4Component
     Rel(nucleo, cat, "Lee requisitos")
     Rel(nucleo, datos, "Lee denuncia y póliza")
     Rel(cli, gen, "Dispara pampa datos")
+    Rel(cli, retorno, "pampa retorno")
+    Rel(retorno, piloto, "Lee el CSV del piloto")
+    Rel(piloto, datos, "Lee data/piloto")
     Rel(gen, datos, "Escribe la muestra")
 ```
 
 | Componente | Responsabilidad |
 | --- | --- |
-| CLI | Entrada de terminal, revisión local, comparación de legajos y registro sin secreto |
+| CLI | Entrada de terminal, revisión local, comparación de legajos, registro sin secreto y retorno del piloto |
+| Retorno | Separa horas liberadas de dinero, muestra la demora aparte, ajusta el sesgo de canal y declara el precio del piloto |
+| Piloto | Arma y lee las 1.200 denuncias ficticias seguidas hasta el cierre |
 | API HTTP | Secreto, límite de pedidos, errores y las rutas publicadas |
 | Identidad | Compara el secreto de la tool en cada llamada y vuelve a preguntar si el token del liquidador sigue vigente |
 | Fotos | Guarda bytes, firma subida y vista, no pone URL en el CRM |
@@ -157,4 +164,4 @@ C4Component
 | Normalización | Unifica patentes y fechas antes de comparar |
 | Catálogo | Requisitos por tipo, nombres internos del CRM y reglas del simulado |
 | Almacén | Lee y escribe los archivos de muestra |
-| Generador | Arma el lote reproducible |
+| Generador | Arma el lote reproducible de la muestra de 40 denuncias |
